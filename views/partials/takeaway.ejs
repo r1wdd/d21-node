@@ -1,0 +1,29 @@
+    <!-- Pesan Antar / Delivery Section -->
+    <section id="takeaway" class="section section-elevated">
+      <div class="container">
+        <div class="section-header text-center reveal">
+          <div class="section-eyebrow"><%= site.takeaway.eyebrow %></div>
+          <h2 class="section-title"><%= site.takeaway.title %></h2>
+          <p class="section-subtitle"><%= site.takeaway.subtitle %></p>
+        </div>
+
+        <div class="delivery-grid">
+          <% site.takeaway.channels.forEach(function (channel) { %>
+          <div class="delivery-card <%= channel.modifier %> reveal">
+            <div>
+              <div class="delivery-icon-badge delivery-icon-badge--img" aria-hidden="true">
+                <img src="<%= channel.icon %>" alt="" width="40" height="40" loading="lazy">
+              </div>
+              <h3 class="delivery-title" style="margin-top: 1rem;"><%= channel.title %></h3>
+              <p class="delivery-desc"><%= channel.description %></p>
+            </div>
+            <a href="<%= channel.href %>" target="_blank" rel="noopener noreferrer" class="delivery-btn <%= channel.buttonModifier %>">
+              <img src="<%= channel.icon %>" alt="" width="24" height="24" class="delivery-btn-icon" loading="lazy" aria-hidden="true">
+              <span><%= channel.buttonLabel %></span>
+              <%- include('icons', { name: 'arrow-right', size: 16 }) %>
+            </a>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+    </section>

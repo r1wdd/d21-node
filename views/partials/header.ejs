@@ -1,0 +1,31 @@
+<body>
+  <!-- Header -->
+  <header id="header" class="site-header">
+    <div class="container header-inner">
+      <a href="#hero" class="brand-lockup" aria-label="Beranda Warung Dapur21">
+        <span class="brand-logo-wrap">
+          <picture>
+            <source srcset="<%= site.brand.logo.avif %>" type="image/avif">
+            <img src="<%= site.brand.logo.fallback %>" alt="<%= site.brand.logo.alt %>" width="32" height="32">
+          </picture>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name"><%= site.brand.name %></span>
+          <span class="brand-sub"><%= site.brand.sub %></span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Navigasi Utama">
+        <% site.navigation.forEach(function (item, index) { %>
+        <a class="nav-link<%= index === 0 ? ' active' : '' %>" href="<%= item.href %>"><%= item.label %></a>
+        <% }); %>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#takeaway" class="btn btn-gold btn-sm header-cta">Pesan Antar</a>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-drawer">
+          <%- include('icons', { name: 'menu', size: 20 }) %>
+        </button>
+      </div>
+    </div>
+  </header>

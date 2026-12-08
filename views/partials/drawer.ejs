@@ -1,0 +1,24 @@
+  <!-- Mobile Navigation Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+  <aside class="mobile-drawer" id="mobile-drawer" aria-label="Menu Seluler" aria-hidden="true">
+    <div>
+      <div class="drawer-head">
+        <span class="brand-name"><%= site.brand.sub %></span>
+        <button type="button" class="drawer-close" id="drawer-close" aria-label="Tutup menu navigasi">
+          <%- include('icons', { name: 'close', size: 18 }) %>
+        </button>
+      </div>
+      <nav class="drawer-nav" aria-label="Tautan Seluler">
+        <% site.navigation.forEach(function (item) { %>
+        <a class="drawer-link" href="<%= item.href %>"><%= item.label %></a>
+        <% }); %>
+      </nav>
+    </div>
+    <div class="drawer-foot">
+      <div class="status-pill js-open-status<%= status.cssClass %>">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="js-open-status-text">Buka Setiap Hari · 07:00–17:00 WIB</span>
+      </div>
+      <a href="#takeaway" class="btn btn-gold">Pesan Antar Sekarang</a>
+    </div>
+  </aside>

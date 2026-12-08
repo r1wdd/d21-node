@@ -1,0 +1,380 @@
+[
+  {
+    "id": "menu-1",
+    "categories": [
+      "best-seller"
+    ],
+    "keywords": "nasi ayam geprek sambal bajak pedas",
+    "title": "Nasi Ayam Geprek",
+    "description": "Ayam goreng tepung renyah yang digeprek bersama sambal bajak pedas segar dan nasi hangat.",
+    "badges": [
+      {
+        "className": "menu-badge",
+        "label": "Best Seller"
+      }
+    ],
+    "image": {
+      "avif": "assets/img/menu/ayamgp.avif",
+      "fallback": "assets/img/menu/ayamgp.jpg",
+      "alt": "Nasi Ayam Geprek",
+      "width": 160,
+      "height": 160
+    },
+    "orderUrl": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Nasi%20Ayam%20Geprek"
+  },
+  {
+    "id": "menu-2",
+    "categories": [
+      "best-seller"
+    ],
+    "keywords": "nasi ayam bakar kecap manis",
+    "title": "Nasi Ayam Bakar",
+    "description": "Ayam ungkep berbumbu rempah yang dibakar dengan olesan kecap manis karamel beraroma bakaran.",
+    "badges": [
+      {
+        "className": "menu-badge",
+        "label": "Best Seller"
+      }
+    ],
+    "image": {
+      "avif": "assets/img/menu/ayambkr.avif",
+      "fallback": "assets/img/menu/ayambkr.jpg",
+      "alt": "Nasi Ayam Bakar",
+      "width": 160,
+      "height": 160
+    },
+    "orderUrl": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Nasi%20Ayam%20Bakar"
+  },
+  {
+    "id": "menu-3",
+    "categories": [
+      "best-seller"
+    ],
+    "keywords": "ayam penyet lalapan sambal",
+    "title": "Ayam Penyet",
+    "description": "Ayam goreng gurih yang dipenyet di atas cobek bersama sambal terasi nikmat dan lalapan segar.",
+    "badges": [
+      {
+        "className": "menu-badge",
+        "label": "Best Seller"
+      }
+    ],
+    "image": {
+      "avif": "assets/img/menu/ayampyt.avif",
+      "fallback": "assets/img/menu/ayampyt.jpg",
+      "alt": "Ayam Penyet",
+      "width": 160,
+      "height": 160
+    },
+    "orderUrl": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Ayam%20Penyet"
+  },
+  {
+    "id": "menu-4",
+    "categories": [
+      "best-seller"
+    ],
+    "keywords": "bakci baso aci kuah pedas gurih",
+    "title": "Bakci (Baso Aci)",
+    "description": "Baso aci kenyal khas Garut disajikan dengan kuah kaldu pedas gurih lada dan perasan jeruk limau.",
+    "badges": [
+      {
+        "className": "menu-badge",
+        "label": "Best Seller"
+      }
+    ],
+    "image": {
+      "avif": "assets/img/menu/bakci.avif",
+      "fallback": "assets/img/menu/bakci.jpg",
+      "alt": "Bakci (Baso Aci)",
+      "width": 160,
+      "height": 160
+    },
+    "orderUrl": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Bakci"
+  },
+  {
+    "id": "menu-5",
+    "categories": [
+      "best-seller"
+    ],
+    "keywords": "nasi soto ayam cilacap kuah kuning",
+    "title": "Nasi Soto Ayam",
+    "description": "Soto ayam kuah kuning kunyit beraroma rempah segar lengkap dengan suwiran ayam dan pelengkap.",
+    "badges": [
+      {
+        "className": "menu-badge",
+        "label": "Best Seller"
+      }
+    ],
+    "image": {
+      "avif": "assets/img/menu/sotoayam.avif",
+      "fallback": "assets/img/menu/sotoayam.jpg",
+      "alt": "Nasi Soto Ayam",
+      "width": 160,
+      "height": 160
+    },
+    "orderUrl": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Nasi%20Soto%20Ayam"
+  },
+  {
+    "id": "menu-6",
+    "categories": [
+      "best-seller"
+    ],
+    "keywords": "nasi pecel lele komplit sambal tomat lalapan",
+    "title": "Nasi Pecel Lele Komplit",
+    "description": "Lele goreng garing keemasan disajikan dengan sambal tomat segar dan lalapan kemangi, kol, serta timun.",
+    "badges": [
+      {
+        "className": "menu-badge",
+        "label": "Best Seller"
+      }
+    ],
+    "image": {
+      "avif": "assets/img/menu/lele.avif",
+      "fallback": "assets/img/menu/lele.jpg",
+      "alt": "Nasi Pecel Lele Komplit",
+      "width": 160,
+      "height": 160
+    },
+    "orderUrl": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Nasi%20Pecel%20Lele%20Komplit"
+  },
+  {
+    "id": "menu-7",
+    "categories": [
+      "best-seller"
+    ],
+    "keywords": "nasi ayam goreng kampung komplit serundeng",
+    "title": "Nasi Ayam Goreng Kampung Komplit",
+    "description": "Ayam kampung ungkep digoreng gurih dengan taburan serundeng renyah, tahu, tempe, dan sambal.",
+    "badges": [
+      {
+        "className": "menu-badge",
+        "label": "Best Seller"
+      }
+    ],
+    "image": {
+      "avif": "assets/img/menu/ayamkp.avif",
+      "fallback": "assets/img/menu/ayamkp.jpg",
+      "alt": "Nasi Ayam Goreng Kampung Komplit",
+      "width": 160,
+      "height": 160
+    },
+    "orderUrl": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Nasi%20Ayam%20Goreng%20Kampung%20Komplit"
+  },
+  {
+    "id": "menu-8",
+    "categories": [
+      "best-seller"
+    ],
+    "keywords": "ayam katsu crispy saus",
+    "title": "Ayam Katsu",
+    "description": "Fillet dada ayam balut tepung roti renyah di luar dan juicy di dalam, favorit semua usia.",
+    "badges": [
+      {
+        "className": "menu-badge",
+        "label": "Best Seller"
+      }
+    ],
+    "image": {
+      "avif": "assets/img/menu/ayamkatsu.avif",
+      "fallback": "assets/img/menu/ayamkatsu.jpg",
+      "alt": "Ayam Katsu",
+      "width": 160,
+      "height": 160
+    },
+    "orderUrl": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Ayam%20Katsu"
+  },
+  {
+    "id": "menu-9",
+    "categories": [
+      "best-seller"
+    ],
+    "keywords": "pepes ikan tulang lunak pais sunda daun pisang",
+    "title": "Pepes Ikan Tulang Lunak",
+    "description": "Pais khas Sunda berbumbu rempah kuning melimpah yang dikukus lembut dalam balutan daun pisang.",
+    "badges": [
+      {
+        "className": "menu-badge",
+        "label": "Best Seller"
+      }
+    ],
+    "image": {
+      "avif": "assets/img/menu/pps.avif",
+      "fallback": "assets/img/menu/pps.png",
+      "alt": "Pepes Ikan Tulang Lunak",
+      "width": 160,
+      "height": 160
+    },
+    "orderUrl": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Pepes%20Ikan%20Tulang%20Lunak"
+  },
+  {
+    "id": "menu-10",
+    "categories": [
+      "tumis"
+    ],
+    "keywords": "tumis kacang panjang sayur",
+    "title": "Tumis Kacang Panjang",
+    "description": "Kacang panjang segar ditumis cepat dengan bawang putih, cabai iris, dan bumbu gurih rumahan.",
+    "badges": [
+      {
+        "className": "menu-badge badge-tumis",
+        "label": "Tumis"
+      }
+    ],
+    "image": {
+      "avif": "assets/img/menu/tumiskp.avif",
+      "fallback": "assets/img/menu/tumiskp.jpg",
+      "alt": "Tumis Kacang Panjang",
+      "width": 160,
+      "height": 160
+    },
+    "orderUrl": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Tumis%20Kacang%20Panjang"
+  },
+  {
+    "id": "menu-11",
+    "categories": [
+      "tumis"
+    ],
+    "keywords": "sayur sop segar kuah bening",
+    "title": "Sayur Sop Segar",
+    "description": "Kuah kaldu bening hangat penuh wortel, kentang, buncis, dan taburan seledri serta bawang goreng.",
+    "badges": [
+      {
+        "className": "menu-badge badge-tumis",
+        "label": "Tumis & Sayur"
+      }
+    ],
+    "image": {
+      "avif": "assets/img/menu/sop.avif",
+      "fallback": "assets/img/menu/sop.jpg",
+      "alt": "Sayur Sop Segar",
+      "width": 160,
+      "height": 160
+    },
+    "orderUrl": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Sayur%20Sop%20Segar"
+  },
+  {
+    "id": "menu-12",
+    "categories": [
+      "tumis"
+    ],
+    "keywords": "tumis peda ikan asin pedas",
+    "title": "Tumis Peda",
+    "description": "Ikan peda gurih ditumis bersama irisan cabai, bawang merah, dan tomat yang menggugah selera makan.",
+    "badges": [
+      {
+        "className": "menu-badge badge-tumis",
+        "label": "Tumis"
+      }
+    ],
+    "image": {
+      "avif": "assets/img/menu/tumispd.avif",
+      "fallback": "assets/img/menu/tumispd.jpg",
+      "alt": "Tumis Peda",
+      "width": 160,
+      "height": 160
+    },
+    "orderUrl": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Tumis%20Peda"
+  },
+  {
+    "id": "menu-13",
+    "categories": [
+      "tumis"
+    ],
+    "keywords": "tumis buncis sayur",
+    "title": "Tumis Buncis",
+    "description": "Buncis muda renyah ditumis dengan bawang putih harum dan bumbu gurih sederhana khas rumah.",
+    "badges": [
+      {
+        "className": "menu-badge badge-tumis",
+        "label": "Tumis"
+      }
+    ],
+    "image": {
+      "avif": "assets/img/menu/tumisbcs.avif",
+      "fallback": "assets/img/menu/tumisbcs.jpg",
+      "alt": "Tumis Buncis",
+      "width": 160,
+      "height": 160
+    },
+    "orderUrl": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Tumis%20Buncis"
+  },
+  {
+    "id": "menu-14",
+    "categories": [
+      "tumis"
+    ],
+    "keywords": "tumis soun kecap cabe hijau",
+    "title": "Tumis Soun Kecap",
+    "description": "Soun lembut dimasak dengan kecap manis, irisan cabai, dan bumbu tumis pendamping nasi hangat.",
+    "badges": [
+      {
+        "className": "menu-badge badge-tumis",
+        "label": "Tumis"
+      }
+    ],
+    "image": {
+      "avif": "assets/img/menu/tumissn.avif",
+      "fallback": "assets/img/menu/tumissn.jpg",
+      "alt": "Tumis Soun Kecap",
+      "width": 160,
+      "height": 160
+    },
+    "orderUrl": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Tumis%20Soun%20Kecap"
+  },
+  {
+    "id": "menu-15",
+    "categories": [
+      "best-seller",
+      "tumis"
+    ],
+    "keywords": "tumis kangkung cah kangkung",
+    "title": "Tumis Kangkung",
+    "description": "Cah kangkung segar ditumis api besar bersama bawang putih, cabai, dan saus gurih favorit pelanggan.",
+    "badges": [
+      {
+        "className": "menu-badge",
+        "label": "Best Seller"
+      },
+      {
+        "className": "menu-badge badge-tumis",
+        "label": "Tumis"
+      }
+    ],
+    "image": {
+      "avif": "assets/img/menu/tumiskg.avif",
+      "fallback": "assets/img/menu/tumiskg.jpg",
+      "alt": "Tumis Kangkung",
+      "width": 160,
+      "height": 160
+    },
+    "orderUrl": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Tumis%20Kangkung"
+  },
+  {
+    "id": "menu-16",
+    "categories": [
+      "best-seller",
+      "tumis"
+    ],
+    "keywords": "tumis cumi cabe ijo cumi asin pedas",
+    "title": "Tumis Cumi Cabe Ijo",
+    "description": "Cumi asin empuk segar diolah dengan bumbu cabai hijau melimpah yang gurih, harum, dan pedas pas.",
+    "badges": [
+      {
+        "className": "menu-badge",
+        "label": "Best Seller"
+      },
+      {
+        "className": "menu-badge badge-tumis",
+        "label": "Tumis"
+      }
+    ],
+    "image": {
+      "avif": "assets/img/menu/tumiscm.avif",
+      "fallback": "assets/img/menu/tumiscm.jpg",
+      "alt": "Tumis Cumi Cabe Ijo",
+      "width": 160,
+      "height": 160
+    },
+    "orderUrl": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Tumis%20Cumi%20Cabe%20Ijo"
+  }
+]

@@ -1,0 +1,63 @@
+    <!-- Contact & Location Section -->
+    <section id="contact" class="section section-elevated">
+      <div class="container">
+        <div class="section-header text-center reveal">
+          <div class="section-eyebrow"><%= site.contact.eyebrow %></div>
+          <h2 class="section-title"><%= site.contact.title %></h2>
+          <p class="section-subtitle"><%= site.contact.subtitle %></p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-cards reveal">
+            <div class="contact-card">
+              <div class="contact-icon" aria-hidden="true">
+                <%- include('icons', { name: 'pin', size: 22 }) %>
+              </div>
+              <div>
+                <h3><%= site.contact.cards.location.title %></h3>
+                <p><%= site.contact.cards.location.text %></p>
+                <div class="contact-links">
+                  <a href="<%= site.contact.cards.location.href %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm"><%= site.contact.cards.location.linkLabel %></a>
+                </div>
+              </div>
+            </div>
+
+            <div class="contact-card">
+              <div class="contact-icon" aria-hidden="true">
+                <%- include('icons', { name: 'clock', size: 22 }) %>
+              </div>
+              <div>
+                <h3><%= site.contact.cards.hours.title %></h3>
+                <p><%= site.contact.cards.hours.text %></p>
+                <div class="contact-links">
+                  <span class="status-pill js-open-status<%= status.cssClass %>">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span class="js-open-status-text"><%= site.contact.cards.hours.pill %></span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="contact-card">
+              <div class="contact-icon" aria-hidden="true">
+                <%- include('icons', { name: 'whatsapp', size: 22, weight: 2, hidden: false }) %>
+              </div>
+              <div>
+                <h3><%= site.contact.cards.whatsapp.title %></h3>
+                <p><%= site.contact.cards.whatsapp.text %></p>
+                <div class="contact-links">
+                  <% site.contact.cards.whatsapp.links.forEach(function (link) { %>
+                  <a href="<%= link.href %>" target="_blank" rel="noopener noreferrer" class="btn btn-<%= link.style %> btn-sm"><%= link.label %></a>
+                  <% }); %>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-frame js-lazy-map reveal" data-src="<%= site.contact.map.src %>" data-title="<%= site.contact.map.title %>">
+            <div class="map-placeholder"><%= site.contact.map.placeholder %></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>

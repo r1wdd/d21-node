@@ -1,0 +1,61 @@
+    <!-- Menu Section -->
+    <section id="menu" class="section section-elevated">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-eyebrow"><%= site.menu.eyebrow %></div>
+          <h2 class="section-title"><%= site.menu.title %></h2>
+          <p class="section-subtitle"><%= site.menu.subtitle %></p>
+        </div>
+
+        <div class="menu-toolbar reveal">
+          <div class="menu-filters" role="group" aria-label="Filter kategori menu">
+            <% menuFilters.forEach(function (filter) { const isActive = filter.id === activeFilter; %>
+            <button type="button" class="filter-pill<%= isActive ? ' is-active' : '' %>" data-filter="<%= filter.id %>" aria-pressed="<%= isActive ? 'true' : 'false' %>">
+              <%= filter.label %> <span class="pill-count"><%= filter.count %></span>
+            </button>
+            <% }); %>
+          </div>
+
+          <div class="menu-search-wrap">
+            <span class="menu-search-icon" aria-hidden="true">
+              <%- include('icons', { name: 'search', size: 16 }) %>
+            </span>
+            <label for="menu-search" class="sr-only"><%= site.menu.searchLabel %></label>
+            <input type="search" id="menu-search" class="menu-search-input" placeholder="<%= site.menu.searchPlaceholder %>" autocomplete="off" value="<%= searchQuery %>">
+            <button type="button" id="menu-search-clear" class="menu-search-clear" aria-label="Hapus pencarian"<%- searchQuery ? '' : ' hidden' %>>&times;</button>
+          </div>
+        </div>
+
+        <p class="menu-status-line" id="menu-status-line" aria-live="polite">Menampilkan <%= menuItems.length %> dari <%= totalMenuCount %> menu</p>
+
+        <div class="menu-grid" id="menu-grid">
+          <% menuItems.forEach(function (item) { %>
+          <article class="menu-card reveal" data-category="<%= item.categoryAttr %>" data-name="<%= item.keywords %>">
+            <div class="menu-thumb-wrap">
+              <picture>
+                <% if (item.image.avif) { %><source srcset="<%= item.image.avif %>" type="image/avif"><% } %>
+                <img src="<%= item.image.fallback %>" alt="<%= item.image.alt %>" class="menu-card-img" loading="lazy" width="<%= item.image.width %>" height="<%= item.image.height %>">
+              </picture>
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-top">
+                <h3 class="menu-card-title"><%= item.title %></h3>
+                <div class="menu-badges">
+                  <% item.badges.forEach(function (badge) { %>
+                  <span class="<%= badge.className %>"><%= badge.label %></span>
+                  <% }); %>
+                </div>
+              </div>
+              <p class="menu-card-desc"><%= item.description %></p>
+              <a href="<%= item.orderUrl %>" target="_blank" rel="noopener noreferrer" class="menu-card-action">Pesan via WA &rarr;</a>
+            </div>
+          </article>
+          <% }); %>
+        </div>
+
+        <div class="menu-empty" id="menu-empty"<%- menuItems.length > 0 ? ' hidden' : '' %>>
+          <h3><%= site.menu.emptyTitle %></h3>
+          <p><%- site.menu.emptyText %></p>
+        </div>
+      </div>
+    </section>

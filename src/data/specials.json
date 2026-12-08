@@ -1,0 +1,142 @@
+[
+  {
+    "tabId": "special-tab-1",
+    "panelId": "special-panel-1",
+    "tabLabel": "Nasi Ayam Geprek",
+    "kicker": "Favorit No. 1",
+    "title": "Ayam Geprek",
+    "lead": "Ayam geprek adalah makanan ayam goreng tepung khas Indonesia yang diulek atau dilumatkan bersama sambal bajak.",
+    "body": "Sebagian besar sumber menyebut bahwa ayam geprek berasal dari Kota Yogyakarta. Kini, ayam geprek telah menjadi hidangan populer yang dapat ditemukan di hampir semua kota besar di Indonesia.",
+    "cta": {
+      "href": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Nasi%20Ayam%20Geprek",
+      "label": "Pesan Ayam Geprek"
+    },
+    "image": {
+      "avif": "assets/img/menu/ayamgp.avif",
+      "fallback": "assets/img/menu/ayamgp.jpg",
+      "alt": "Ayam Geprek",
+      "width": 240,
+      "height": 240
+    }
+  },
+  {
+    "tabId": "special-tab-2",
+    "panelId": "special-panel-2",
+    "tabLabel": "Nasi Soto Ayam Cilacap",
+    "kicker": "Hangat & Berempah",
+    "title": "Soto Ayam",
+    "lead": "Soto ayam merupakan makanan khas Indonesia yang berupa sup ayam pedas berwarna kuning yang disajikan dengan lontong, ketupat, atau mie. Kuah kuning soto berasal dari kunyit.",
+    "body": "Hidangan ini merupakan varian soto yang paling populer dan sering ditemukan di Indonesia.",
+    "cta": {
+      "href": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Nasi%20Soto%20Ayam%20Cilacap",
+      "label": "Pesan Soto Ayam"
+    },
+    "image": {
+      "avif": "assets/img/menu/sotoayam.avif",
+      "fallback": "assets/img/menu/sotoayam.jpg",
+      "alt": "Soto Ayam",
+      "width": 240,
+      "height": 240
+    }
+  },
+  {
+    "tabId": "special-tab-3",
+    "panelId": "special-panel-3",
+    "tabLabel": "Nasi Pecel Lele",
+    "kicker": "Garing & Segar",
+    "title": "Pecel Lele",
+    "lead": "Pecel lele atau pecek lele di Indonesia adalah nama sebuah makanan khas Jawa yang terdiri dari ikan lele dan sambal tomat.",
+    "body": "Biasanya yang dimaksud adalah ikan lele yang digoreng kering dengan minyak lalu disajikan dengan sambal tomat dan lalapan. Lalapan biasa terdiri dari kemangi, kubis, mentimun, dan kacang panjang.",
+    "cta": {
+      "href": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Nasi%20Pecel%20Lele",
+      "label": "Pesan Pecel Lele"
+    },
+    "image": {
+      "avif": "assets/img/menu/lele.avif",
+      "fallback": "assets/img/menu/lele.jpg",
+      "alt": "Pecel Lele",
+      "width": 240,
+      "height": 240
+    }
+  },
+  {
+    "tabId": "special-tab-4",
+    "panelId": "special-panel-4",
+    "tabLabel": "Pepes Ikan Tulang Lunak",
+    "kicker": "Khas Sunda",
+    "title": "Pepes Ikan Tulang Lunak",
+    "lead": "Pepes atau pais merupakan makanan khas masyarakat Sunda yang kaya akan bumbu tradisional.",
+    "body": "Pepes merupakan makanan yang telah dibumbui dengan bantuan daun pisang sebagai media pembungkusnya sehingga menghasilkan aroma sedap dan daging ikan yang empuk hingga ke tulang.",
+    "cta": {
+      "href": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Pepes%20Ikan%20Tulang%20Lunak",
+      "label": "Pesan Pepes Ikan"
+    },
+    "image": {
+      "avif": "assets/img/menu/pps.avif",
+      "fallback": "assets/img/menu/pps.png",
+      "alt": "Pepes Ikan Tulang Lunak",
+      "width": 240,
+      "height": 240
+    }
+  },
+  {
+    "tabId": "special-tab-5",
+    "panelId": "special-panel-5",
+    "tabLabel": "Tumis Kangkung",
+    "kicker": "Segar Setiap Hari",
+    "title": "Tumis Kangkung",
+    "lead": "Kangkung tumis atau kadang disebut tumis kangkung atau cah kangkung adalah hidangan sayur tumis yang lazim ditemukan dalam hidangan Asia.",
+    "body": "Kangkung (Ipomoea aquatica) digoreng tumis dengan campuran berbagai sayuran, bumbu, dan racikan khas dapur rumahan.",
+    "cta": {
+      "href": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Tumis%20Kangkung",
+      "label": "Pesan Tumis Kangkung"
+    },
+    "image": {
+      "avif": "assets/img/menu/tumiskg.avif",
+      "fallback": "assets/img/menu/tumiskg.jpg",
+      "alt": "Tumis Kangkung",
+      "width": 240,
+      "height": 240
+    }
+  },
+  {
+    "tabId": "special-tab-6",
+    "panelId": "special-panel-6",
+    "tabLabel": "Tumis Cumi Cabe Ijo",
+    "kicker": "Gurih & Pedas Nikmat",
+    "title": "Tumis Cumi Cabe Ijo",
+    "lead": "Olahan cumi asin bisa jadi penambah selera makan. Diolah dengan bumbu cabe ijo, kecombrang atau sambal mercon.",
+    "body": "Rasa daging cumi asin yang empuk asin membuatnya cocok dipadukan dengan pedasnya cabe. Kami selalu memilih cumi asin yang segar, tidak keras, dan aromanya masih sedap.",
+    "cta": {
+      "href": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Tumis%20Cumi%20Cabe%20Ijo",
+      "label": "Pesan Tumis Cumi"
+    },
+    "image": {
+      "avif": "assets/img/menu/tumiscm.avif",
+      "fallback": "assets/img/menu/tumiscm.jpg",
+      "alt": "Tumis Cumi Cabe Ijo",
+      "width": 240,
+      "height": 240
+    }
+  },
+  {
+    "tabId": "special-tab-7",
+    "panelId": "special-panel-7",
+    "tabLabel": "Bakci",
+    "kicker": "Gurih Lada Seger",
+    "title": "Bakci",
+    "lead": "Baso aci adalah olahan makanan dari aci yang berasal dari Garut, Jawa Barat. Teksturnya kenyal berpadu dengan topping gurih.",
+    "body": "Kuah dari baso aci adalah kaldu yang pedas dan segar. Jadi pecinta masakan pedas, wajib banget cobain hidangan satu ini.",
+    "cta": {
+      "href": "https://wa.me/6282118634634?text=Halo%20Dapur21%2C%20saya%20ingin%20pesan%20Bakci",
+      "label": "Pesan Bakci"
+    },
+    "image": {
+      "avif": "assets/img/menu/bakci.avif",
+      "fallback": "assets/img/menu/bakci.jpg",
+      "alt": "Bakci",
+      "width": 240,
+      "height": 240
+    }
+  }
+]

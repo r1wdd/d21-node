@@ -1,0 +1,51 @@
+  <main id="main">
+    <!-- Hero Section -->
+    <section id="hero" class="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <picture>
+          <source srcset="<%= site.hero.background.avif %>" type="image/avif">
+          <img src="<%= site.hero.background.fallback %>" alt="" class="hero-bg-img" fetchpriority="high">
+        </picture>
+      </div>
+      <div class="hero-overlay" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="hero-content">
+          <div class="hero-badge-row">
+            <span class="status-pill js-open-status<%= status.cssClass %>">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span class="js-open-status-text"><%= site.hero.badge %></span>
+            </span>
+            <span class="hero-location-tag">
+              <%- include('icons', { name: 'pin', size: 14 }) %>
+              <%= site.hero.location %>
+            </span>
+          </div>
+
+          <h1 class="hero-title"><%= site.hero.title %> <span><%= site.hero.titleAccent %></span></h1>
+          <p class="hero-subtitle"><%= site.hero.subtitle %></p>
+
+          <div class="hero-actions">
+            <a href="#menu" class="btn btn-gold">
+              Lihat Menu
+              <%- include('icons', { name: 'arrow-right', size: 16 }) %>
+            </a>
+            <a href="#takeaway" class="btn btn-outline">Pesan Antar</a>
+          </div>
+        </div>
+
+        <div class="hero-info-bar reveal">
+          <% site.hero.info.forEach(function (info) { %>
+          <div class="hero-info-item">
+            <div class="hero-info-icon" aria-hidden="true">
+              <%- include('icons', { name: info.icon, size: 20 }) %>
+            </div>
+            <div>
+              <div class="hero-info-label"><%= info.label %></div>
+              <div class="hero-info-value"><%= info.value %></div>
+            </div>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+    </section>

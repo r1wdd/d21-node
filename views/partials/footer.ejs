@@ -1,0 +1,75 @@
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#hero" class="brand-lockup">
+            <span class="brand-logo-wrap">
+              <picture>
+                <source srcset="<%= site.brand.logo.avif %>" type="image/avif">
+                <img src="<%= site.brand.logo.fallback %>" alt="<%= site.brand.logo.alt %>" width="32" height="32">
+              </picture>
+            </span>
+            <span class="brand-text">
+              <span class="brand-name"><%= site.brand.name %></span>
+              <span class="brand-sub"><%= site.brand.sub %></span>
+            </span>
+          </a>
+          <p class="footer-bio"><%= site.footer.bio %>
+            <br><%= site.footer.address %></p>
+        </div>
+
+        <div class="footer-social">
+          <h3 class="footer-heading"><%= site.footer.heading %></h3>
+          <div class="social-row">
+            <% site.footer.socials.forEach(function (social) { %>
+            <a href="<%= social.href %>" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="<%= social.label %>">
+              <%- include('icons', { name: social.id, size: 18, weight: 2 }) %>
+            </a>
+            <% }); %>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; Copyright <strong><span><a href="<%= site.footer.copyrightHref %>"><%= site.footer.copyright %></a></span></strong>. All Rights Reserved</div>
+        <div>Designed by <a href="<%= site.footer.designerHref %>" target="_blank" rel="noopener noreferrer"><%= site.footer.designer %></a></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Controls -->
+  <div class="floating-actions">
+    <a href="<%= site.floating.whatsapp.href %>" target="_blank" rel="noopener noreferrer" class="float-wa" aria-label="<%= site.floating.whatsapp.label %>">
+      <%- include('icons', { name: 'whatsapp', size: 20, weight: 2.2 }) %>
+      <span><%= site.floating.whatsapp.text %></span>
+    </a>
+
+    <button type="button" id="back-to-top" class="back-to-top" aria-label="Kembali ke atas">
+      <%- include('icons', { name: 'chevron-up', size: 20 }) %>
+    </button>
+  </div>
+
+  <!-- Gallery Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
+    <div class="lightbox-dialog">
+      <div class="lightbox-top">
+        <span id="lightbox-counter">1 / <%= gallery.length %></span>
+        <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Tutup galeri">
+          <%- include('icons', { name: 'close', size: 20 }) %>
+        </button>
+      </div>
+      <div class="lightbox-stage">
+        <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Foto sebelumnya">
+          <%- include('icons', { name: 'chevron-left', size: 20 }) %>
+        </button>
+        <img src="" alt="" class="lightbox-img" id="lightbox-img">
+        <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Foto berikutnya">
+          <%- include('icons', { name: 'chevron-right', size: 20 }) %>
+        </button>
+      </div>
+      <p class="lightbox-caption" id="lightbox-caption"></p>
+    </div>
+  </div>
+</body>
+</html>

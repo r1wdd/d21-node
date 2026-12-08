@@ -1,0 +1,122 @@
+[
+  {
+    "row": 1,
+    "col": 1,
+    "full": "assets/img/gallery/gallery-1.jpg",
+    "caption": "Tumpeng Spesial Warung Dapur21",
+    "ariaLabel": "Tumpeng Spesial Warung Dapur21",
+    "label": "Tumpeng Spesial Dapur21",
+    "usePicture": true,
+    "alt": "Tumpeng Spesial Warung Dapur21"
+  },
+  {
+    "row": 1,
+    "col": 2,
+    "full": "assets/img/gallery/gallery-2.jpg",
+    "caption": "Paket Nasi Box Ayam Serundeng Komplit",
+    "ariaLabel": "Paket Nasi Box Ayam Serundeng Komplit",
+    "label": "Paket Nasi Box Komplit",
+    "usePicture": true,
+    "alt": "Paket Nasi Box Ayam Serundeng Komplit"
+  },
+  {
+    "row": 1,
+    "col": 3,
+    "full": "assets/img/gallery/gallery-3.jpg",
+    "caption": "Persiapan Pesanan Catering Dapur21",
+    "ariaLabel": "Persiapan Pesanan Catering Dapur21",
+    "label": "Persiapan Catering",
+    "usePicture": true,
+    "alt": "Persiapan Pesanan Catering Dapur21"
+  },
+  {
+    "row": 1,
+    "col": 4,
+    "full": "assets/img/gallery/gallery-4.jpg",
+    "caption": "Sajian Hangat Dapur21",
+    "ariaLabel": "Sajian Hangat Dapur21",
+    "label": "Sajian Hangat Dapur21",
+    "usePicture": true,
+    "alt": "Sajian Hangat Dapur21"
+  },
+  {
+    "row": 2,
+    "col": 1,
+    "full": "assets/img/gallery/gallery-5.jpg",
+    "caption": "Pesanan Nasi Box Ayam Goreng & Bakci",
+    "ariaLabel": "Pesanan Nasi Box Ayam Goreng dan Bakci",
+    "label": "Nasi Box & Bakci",
+    "usePicture": true,
+    "alt": "Pesanan Nasi Box Ayam Goreng dan Bakci"
+  },
+  {
+    "row": 2,
+    "col": 2,
+    "full": "assets/img/gallery/gallery-6.jpg",
+    "caption": "Menu Pilihan Warung Dapur21 Bandung",
+    "ariaLabel": "Menu Pilihan Warung Dapur21 Bandung",
+    "label": "Menu Pilihan Dapur21",
+    "usePicture": true,
+    "alt": "Menu Pilihan Warung Dapur21 Bandung"
+  },
+  {
+    "row": 2,
+    "col": 3,
+    "full": "assets/img/gallery/gallery-7.jpg",
+    "caption": "Kemasan Eksklusif Nasi Box Warung Dapur21",
+    "ariaLabel": "Kemasan Eksklusif Nasi Box Warung Dapur21",
+    "label": "Kemasan Nasi Box Dapur21",
+    "usePicture": true,
+    "alt": "Kemasan Eksklusif Nasi Box Warung Dapur21"
+  },
+  {
+    "row": 2,
+    "col": 4,
+    "full": "assets/img/gallery/gallery-8.jpg",
+    "caption": "Hidangan Rumahan Siap Santap",
+    "ariaLabel": "Hidangan Rumahan Siap Santap",
+    "label": "Hidangan Siap Santap",
+    "usePicture": true,
+    "alt": "Hidangan Rumahan Siap Santap"
+  },
+  {
+    "row": 3,
+    "col": 1,
+    "full": "assets/img/gallery/gallery-9.jpg",
+    "caption": "Aneka Lauk & Paket Acara",
+    "ariaLabel": "Aneka Lauk dan Paket Acara",
+    "label": "Paket Acara Keluarga",
+    "usePicture": true,
+    "alt": "Aneka Lauk dan Paket Acara"
+  },
+  {
+    "row": 3,
+    "col": 2,
+    "full": "assets/img/gallery/gallery-11.jpg",
+    "caption": "Racikan Masakan Hangat Dapur21",
+    "ariaLabel": "Racikan Masakan Hangat Dapur21",
+    "label": "Racikan Masakan Hangat",
+    "usePicture": true,
+    "alt": "Racikan Masakan Hangat Dapur21"
+  },
+  {
+    "row": 3,
+    "col": 3,
+    "full": "assets/img/gallery/gallery-12.jpg",
+    "caption": "Sajian Spesial Dapur21",
+    "ariaLabel": "Sajian Spesial Dapur21",
+    "label": "Sajian Spesial Dapur21",
+    "usePicture": false,
+    "alt": "Sajian Spesial Dapur21"
+  },
+  {
+    "row": 3,
+    "col": 4,
+    "full": "assets/img/gallery/gallery-13.jpg",
+    "caption": "Kebersamaan Bersama Warung Dapur21",
+    "ariaLabel": "Kebersamaan Bersama Warung Dapur21",
+    "label": "Kebersamaan Dapur21",
+    "usePicture": true,
+    "alt": "Kebersamaan Bersama Warung Dapur21"
+  }
+]

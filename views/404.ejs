@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="<%= site.lang %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Halaman Tidak Ditemukan | Warung Dapur21</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="<%= site.brand.favicon %>">
+  <link rel="apple-touch-icon" href="<%= site.brand.appleTouchIcon %>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <main class="page-404">
+    <section class="card-404" aria-labelledby="title-404">
+      <div class="brand-logo-wrap">
+        <picture>
+          <source srcset="<%= site.brand.logo.avif %>" type="image/avif">
+          <img src="<%= site.brand.logo.fallback %>" alt="<%= site.brand.logo.alt %>" width="44" height="44">
+        </picture>
+      </div>
+      <div class="code-404" aria-hidden="true">404</div>
+      <h1 id="title-404">Halaman Tidak Ditemukan</h1>
+      <p>Maaf, halaman yang Anda cari tidak tersedia atau telah dipindahkan. Silakan kembali ke beranda atau lihat daftar menu Warung Dapur21.</p>
+      <div class="actions-404">
+        <a href="./index.html" class="btn btn-gold">Kembali ke Beranda</a>
+        <a href="./index.html#menu" class="btn btn-outline">Lihat Menu</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

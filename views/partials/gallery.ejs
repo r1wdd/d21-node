@@ -1,0 +1,43 @@
+    <!-- Gallery Section -->
+    <section id="gallery" class="section">
+      <div class="container">
+        <div class="section-header text-center reveal">
+          <div class="section-eyebrow"><%= site.gallery.eyebrow %></div>
+          <h2 class="section-title"><%= site.gallery.title %></h2>
+          <p class="section-subtitle"><%= site.gallery.subtitle %></p>
+        </div>
+
+        <div class="wave-gallery-wrap reveal">
+          <div class="wave-gallery-bar">
+            <p class="wave-gallery-help" id="wave-gallery-help" aria-live="polite">
+              <%= site.gallery.helpText %>
+            </p>
+            <button type="button" class="wave-gallery-zoom" id="wave-gallery-zoom" hidden>
+              <%- include('icons', { name: 'zoom', size: 15 }) %>
+              <span>Layar Penuh</span>
+            </button>
+          </div>
+
+          <div class="wave-gallery-board">
+            <div class="wave-gallery" id="wave-gallery" data-rows="<%= site.gallery.rows %>" data-cols="<%= site.gallery.cols %>">
+              <% gallery.forEach(function (item) { %>
+              <button type="button" class="wave-tile gallery-item show-front" data-row="<%= item.row %>" data-col="<%= item.col %>" data-full="<%= item.full %>" data-caption="<%= item.caption %>" aria-label="<%= item.ariaLabel %>">
+                <span class="wave-tile-back" aria-hidden="true"><span class="wave-tile-back-inner"></span></span>
+                <span class="wave-tile-front">
+                  <% if (item.usePicture) { %>
+                  <picture>
+                    <source srcset="<%= item.full %>" type="image/jpg">
+                    <img src="<%= item.full %>" alt="<%= item.alt %>" loading="lazy" width="480" height="360">
+                  </picture>
+                  <% } else { %>
+                  <img src="<%= item.full %>" alt="<%= item.alt %>" loading="lazy" width="480" height="360">
+                  <% } %>
+                  <span class="wave-tile-label"><%= item.label %></span>
+                </span>
+              </button>
+              <% }); %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>

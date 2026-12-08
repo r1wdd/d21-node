@@ -1,0 +1,23 @@
+{
+  "name": "d21-node",
+  "version": "1.0.0",
+  "description": "Warung Dapur21 — Node.js (Express + EJS) version of the static d21 website",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node test/verify.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "compression": "^1.7.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "cheerio": "^1.0.0"
+  },
+  "license": "MIT"
+}
