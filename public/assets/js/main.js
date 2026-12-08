@@ -10,6 +10,118 @@
   };
 
   onReady(() => {
+    const prefersReducedMotion =
+      Boolean(window.matchMedia) && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* ----------------------------------------------------------------------
+       0. Hero GSAP ScrambleText Effect
+       ---------------------------------------------------------------------- */
+    const scrambleEls = Array.from(document.querySelectorAll(".js-scramble-text"));
+
+    if (scrambleEls.length > 0 && window.gsap && window.ScrambleTextPlugin) {
+      window.gsap.registerPlugin(window.ScrambleTextPlugin);
+
+      scrambleEls.forEach((el) => {
+        const respectReducedMotion = el.dataset.scrambleRespectReducedMotion === "true";
+        if (respectReducedMotion && prefersReducedMotion) return;
+
+        const fallbackText = el.textContent.trim();
+        let phrases = [fallbackText];
+
+        if (el.dataset.scramblePhrases) {
+          try {
+            const parsed = JSON.parse(el.dataset.scramblePhrases);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              phrases = parsed.map((item) => String(item)).filter(Boolean);
+              if (phrases.length === 0) phrases = [fallbackText];
+            }
+          } catch (_err) {
+            phrases = [fallbackText];
+          }
+        }
+
+        const chars = el.dataset.scrambleChars || "lowerCase";
+        const parsedDuration = parseFloat(el.dataset.scrambleDuration || "");
+        const duration = Number.isFinite(parsedDuration) && parsedDuration > 0 ? parsedDuration : 2.2;
+        const parsedRevealDelay = parseFloat(el.dataset.scrambleRevealDelay || "");
+        const revealDelay = Number.isFinite(parsedRevealDelay) && parsedRevealDelay >= 0 ? parsedRevealDelay : 0.25;
+        const parsedSpeed = parseFloat(el.dataset.scrambleSpeed || "");
+        const speed = Number.isFinite(parsedSpeed) && parsedSpeed > 0 ? parsedSpeed : 0.45;
+        const parsedRepeatDelay = parseFloat(el.dataset.scrambleRepeatDelay || "");
+        const repeatDelay = Number.isFinite(parsedRepeatDelay) && parsedRepeatDelay > 0 ? parsedRepeatDelay : 0;
+
+        let currentIndex = 0;
+        let activeTween = null;
+        let cycleTimer = null;
+
+        const scheduleNext = () => {
+          if (phrases.length > 1 && repeatDelay > 0) {
+            cycleTimer = setTimeout(() => {
+              if (document.hidden) {
+                scheduleNext();
+                return;
+              }
+              currentIndex = (currentIndex + 1) % phrases.length;
+              playScramble(phrases[currentIndex]);
+            }, repeatDelay * 1000);
+          }
+        };
+
+        const playScramble = (targetText) => {
+          if (cycleTimer) {
+            clearTimeout(cycleTimer);
+            cycleTimer = null;
+          }
+          if (activeTween) {
+            activeTween.kill();
+          }
+          if (!el.classList.contains("is-scrambling")) {
+            const h = el.getBoundingClientRect().height;
+            if (h > 0) {
+              el.style.minHeight = `${Math.ceil(h)}px`;
+            }
+          }
+
+          el.classList.add("is-scrambling");
+          el.setAttribute("aria-label", targetText);
+
+          const sameLength = el.textContent.length === targetText.length;
+
+          activeTween = window.gsap.to(el, {
+            duration,
+            ease: "none",
+            scrambleText: {
+              text: targetText,
+              chars,
+              revealDelay,
+              speed,
+              tweenLength: !sameLength,
+              newClass: "scramble-revealed",
+              oldClass: "scramble-char",
+            },
+            onComplete: () => {
+              el.classList.remove("is-scrambling");
+              el.textContent = targetText;
+              el.style.minHeight = "";
+              activeTween = null;
+              scheduleNext();
+            },
+          });
+        };
+
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => playScramble(phrases[0]));
+        });
+
+        el.addEventListener("click", () => {
+          if (phrases.length > 1) {
+            currentIndex = (currentIndex + 1) % phrases.length;
+          }
+          playScramble(phrases[currentIndex]);
+        });
+      });
+    }
+
     /* ----------------------------------------------------------------------
        1. Sticky Header, Back-to-Top & Scrollspy
        ---------------------------------------------------------------------- */
@@ -240,9 +352,6 @@
     /* ----------------------------------------------------------------------
        6. 3D Wave Transition Gallery & Lightbox Modal
        ---------------------------------------------------------------------- */
-    const prefersReducedMotion =
-      Boolean(window.matchMedia) && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     const waveGallery = document.getElementById("wave-gallery");
     const waveHelp = document.getElementById("wave-gallery-help");
     const waveZoomBtn = document.getElementById("wave-gallery-zoom");

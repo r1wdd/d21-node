@@ -598,6 +598,23 @@ p {
   margin-bottom: 2rem;
 }
 
+.hero-subtitle.js-scramble-text {
+  cursor: pointer;
+}
+
+.hero-subtitle.is-scrambling {
+  color: var(--gold);
+}
+
+.hero-subtitle .scramble-char {
+  color: var(--gold-light);
+  opacity: 0.92;
+}
+
+.hero-subtitle .scramble-revealed {
+  color: var(--text-secondary);
+}
+
 .hero-actions {
   display: flex;
   flex-wrap: wrap;

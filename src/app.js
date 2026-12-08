@@ -58,11 +58,23 @@ function createApp() {
     next();
   });
 
-  // Static assets (CSS / JS / images) with long-lived caching.
+  const staticMaxAge = process.env.NODE_ENV === "production" ? "7d" : 0;
+
+  // Local GSAP vendor bundle (core + ScrambleTextPlugin)
+  app.use(
+    "/assets/vendor/gsap",
+    express.static(path.join(ROOT, "node_modules", "gsap", "dist"), {
+      maxAge: staticMaxAge,
+      etag: true,
+      fallthrough: true,
+    })
+  );
+
+  // Static assets (CSS / JS / images) with caching in production only.
   app.use(
     "/assets",
     express.static(path.join(ROOT, "public", "assets"), {
-      maxAge: "7d",
+      maxAge: staticMaxAge,
       etag: true,
       fallthrough: true,
     })

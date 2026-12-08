@@ -23,7 +23,21 @@
           </div>
 
           <h1 class="hero-title"><%= site.hero.title %> <span><%= site.hero.titleAccent %></span></h1>
-          <p class="hero-subtitle"><%= site.hero.subtitle %></p>
+          <% const scramble = site.hero.subtitleScramble || {}; %>
+          <% const scramblePhrases = Array.isArray(scramble.phrases) && scramble.phrases.length ? scramble.phrases : [site.hero.subtitle]; %>
+          <p
+            class="hero-subtitle<%= scramble.enabled ? ' js-scramble-text' : '' %>"
+            <% if (scramble.enabled) { %>
+              aria-label="<%= site.hero.subtitle %>"
+              data-scramble-respect-reduced-motion="<%= scramble.respectReducedMotion ? 'true' : 'false' %>"
+              data-scramble-chars="<%= scramble.chars || 'lowerCase' %>"
+              data-scramble-duration="<%= scramble.duration ?? 2.2 %>"
+              data-scramble-reveal-delay="<%= scramble.revealDelay ?? 0.25 %>"
+              data-scramble-speed="<%= scramble.speed ?? 0.45 %>"
+              data-scramble-repeat-delay="<%= scramble.repeatDelay ?? 0 %>"
+              data-scramble-phrases="<%= JSON.stringify(scramblePhrases) %>"
+            <% } %>
+          ><%= site.hero.subtitle %></p>
 
           <div class="hero-actions">
             <a href="#menu" class="btn btn-gold">
