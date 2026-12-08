@@ -17,7 +17,7 @@
                 <h3><%= site.contact.cards.location.title %></h3>
                 <p><%= site.contact.cards.location.text %></p>
                 <div class="contact-links">
-                  <a href="<%= site.contact.cards.location.href %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm"><%= site.contact.cards.location.linkLabel %></a>
+                  <a href="<%= site.contact.cards.location.href %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm btn-shimmer"><%= site.contact.cards.location.linkLabel %></a>
                 </div>
               </div>
             </div>
@@ -47,7 +47,7 @@
                 <p><%= site.contact.cards.whatsapp.text %></p>
                 <div class="contact-links">
                   <% site.contact.cards.whatsapp.links.forEach(function (link) { %>
-                  <a href="<%= link.href %>" target="_blank" rel="noopener noreferrer" class="btn btn-<%= link.style %> btn-sm"><%= link.label %></a>
+                  <a href="<%= link.href %>" target="_blank" rel="noopener noreferrer" class="btn btn-<%= link.style %> btn-sm btn-shimmer"><%= link.label %></a>
                   <% }); %>
                 </div>
               </div>

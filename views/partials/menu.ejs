@@ -10,7 +10,7 @@
         <div class="menu-toolbar reveal">
           <div class="menu-filters" role="group" aria-label="Filter kategori menu">
             <% menuFilters.forEach(function (filter) { const isActive = filter.id === activeFilter; %>
-            <button type="button" class="filter-pill<%= isActive ? ' is-active' : '' %>" data-filter="<%= filter.id %>" aria-pressed="<%= isActive ? 'true' : 'false' %>">
+            <button type="button" class="filter-pill btn-shimmer<%= isActive ? ' is-active' : '' %>" data-filter="<%= filter.id %>" aria-pressed="<%= isActive ? 'true' : 'false' %>">
               <%= filter.label %> <span class="pill-count"><%= filter.count %></span>
             </button>
             <% }); %>
@@ -47,7 +47,7 @@
                 </div>
               </div>
               <p class="menu-card-desc"><%= item.description %></p>
-              <a href="<%= item.orderUrl %>" target="_blank" rel="noopener noreferrer" class="menu-card-action">Pesan via WA &rarr;</a>
+              <a href="<%= item.orderUrl %>" target="_blank" rel="noopener noreferrer" class="menu-card-action btn-shimmer">Pesan via WA &rarr;</a>
             </div>
           </article>
           <% }); %>

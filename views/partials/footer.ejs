@@ -23,7 +23,7 @@
           <h3 class="footer-heading"><%= site.footer.heading %></h3>
           <div class="social-row">
             <% site.footer.socials.forEach(function (social) { %>
-            <a href="<%= social.href %>" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="<%= social.label %>">
+            <a href="<%= social.href %>" target="_blank" rel="noopener noreferrer" class="social-btn btn-shimmer" aria-label="<%= social.label %>">
               <%- include('icons', { name: social.id, size: 18, weight: 2 }) %>
             </a>
             <% }); %>
@@ -40,12 +40,12 @@
 
   <!-- Floating Controls -->
   <div class="floating-actions">
-    <a href="<%= site.floating.whatsapp.href %>" target="_blank" rel="noopener noreferrer" class="float-wa" aria-label="<%= site.floating.whatsapp.label %>">
+    <a href="<%= site.floating.whatsapp.href %>" target="_blank" rel="noopener noreferrer" class="float-wa btn-shimmer" aria-label="<%= site.floating.whatsapp.label %>">
       <%- include('icons', { name: 'whatsapp', size: 20, weight: 2.2 }) %>
       <span><%= site.floating.whatsapp.text %></span>
     </a>
 
-    <button type="button" id="back-to-top" class="back-to-top" aria-label="Kembali ke atas">
+    <button type="button" id="back-to-top" class="back-to-top btn-shimmer" aria-label="Kembali ke atas">
       <%- include('icons', { name: 'chevron-up', size: 20 }) %>
     </button>
   </div>
@@ -55,16 +55,16 @@
     <div class="lightbox-dialog">
       <div class="lightbox-top">
         <span id="lightbox-counter">1 / <%= gallery.length %></span>
-        <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Tutup galeri">
+        <button type="button" class="lightbox-close btn-shimmer" id="lightbox-close" aria-label="Tutup galeri">
           <%- include('icons', { name: 'close', size: 20 }) %>
         </button>
       </div>
       <div class="lightbox-stage">
-        <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Foto sebelumnya">
+        <button type="button" class="lightbox-nav lightbox-prev btn-shimmer" id="lightbox-prev" aria-label="Foto sebelumnya">
           <%- include('icons', { name: 'chevron-left', size: 20 }) %>
         </button>
         <img src="" alt="" class="lightbox-img" id="lightbox-img">
-        <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Foto berikutnya">
+        <button type="button" class="lightbox-nav lightbox-next btn-shimmer" id="lightbox-next" aria-label="Foto berikutnya">
           <%- include('icons', { name: 'chevron-right', size: 20 }) %>
         </button>
       </div>

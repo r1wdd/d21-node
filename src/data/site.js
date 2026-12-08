@@ -42,6 +42,16 @@ const site = {
     location: "Sukaati, Bandung",
     title: "Warung",
     titleAccent: "Dapur21",
+    titleParticle: {
+      enabled: true,
+      respectReducedMotion: false,
+      gap: 3,
+      radius: 88,
+      force: 9.5,
+      returnEase: 0.085,
+      friction: 0.84,
+      particleSize: 1.55,
+    },
     subtitle:
       "Hidangan Rumah dengan kebahagiaan. Masakan rumahan segar setiap hari — dari ayam geprek pedas mantap, soto hangat, hingga tumisan pilihan untuk santap harian maupun acara spesial.",
     subtitleScramble: {
@@ -139,9 +149,17 @@ const site = {
     title: "Galeri Dapur21",
     subtitle:
       "Dokumentasi sajian tumpeng, paket nasi box, dan pesanan spesial yang telah kami antarkan untuk pelanggan.",
-    helpText: "Pilih salah satu foto untuk melihat tampilan penuh",
+    helpText: "Geser atau pilih foto — klik foto tengah untuk layar penuh",
     rows: 3,
     cols: 4,
+    coverflow: {
+      enabled: true,
+      respectReducedMotion: false,
+      duration: 0.72,
+      autoplay: true,
+      autoplayDelay: 4.5,
+      visibleSides: 3,
+    },
   },
   contact: {
     eyebrow: "Kontak",
@@ -192,6 +210,22 @@ const site = {
   },
   floating: {
     whatsapp: { href: `https://wa.me/${WHATSAPP_PRIMARY}`, label: "Pesan lewat WhatsApp Dapur21", text: "WhatsApp Order" },
+  },
+  ui: {
+    buttonShimmer: {
+      enabled: true,
+      respectReducedMotion: false,
+      duration: "3.2s",
+    },
+    particleField: {
+      enabled: true,
+      respectReducedMotion: false,
+      count: 68,
+      mobileCount: 36,
+      speed: 0.42,
+      connectDistance: 125,
+      pointerRadius: 150,
+    },
   },
   whatsapp: { primary: WHATSAPP_PRIMARY, secondary: WHATSAPP_SECONDARY },
 };

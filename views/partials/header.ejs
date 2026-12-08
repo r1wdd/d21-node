@@ -1,4 +1,19 @@
-<body>
+<% const shimmer = (site.ui && site.ui.buttonShimmer) || {}; %>
+<body class="<%= shimmer.enabled !== false ? 'has-btn-shimmer' : '' %><%= shimmer.respectReducedMotion ? ' shimmer-respect-reduced-motion' : '' %>" style="--shimmer-duration: <%= shimmer.duration || '3.2s' %>;">
+  <% const pf = (site.ui && site.ui.particleField) || {}; %>
+  <% if (pf.enabled !== false) { %>
+  <canvas
+    id="particle-float-field"
+    class="particle-field-canvas"
+    aria-hidden="true"
+    data-pf-respect-reduced-motion="<%= pf.respectReducedMotion ? 'true' : 'false' %>"
+    data-pf-count="<%= pf.count ?? 68 %>"
+    data-pf-mobile-count="<%= pf.mobileCount ?? 36 %>"
+    data-pf-speed="<%= pf.speed ?? 0.42 %>"
+    data-pf-connect-distance="<%= pf.connectDistance ?? 125 %>"
+    data-pf-pointer-radius="<%= pf.pointerRadius ?? 150 %>"
+  ></canvas>
+  <% } %>
   <!-- Header -->
   <header id="header" class="site-header">
     <div class="container header-inner">
@@ -22,8 +37,8 @@
       </nav>
 
       <div class="header-actions">
-        <a href="#takeaway" class="btn btn-gold btn-sm header-cta">Pesan Antar</a>
-        <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-drawer">
+        <a href="#takeaway" class="btn btn-gold btn-sm btn-shimmer header-cta">Pesan Antar</a>
+        <button type="button" class="nav-toggle btn-shimmer" id="nav-toggle" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-drawer">
           <%- include('icons', { name: 'menu', size: 20 }) %>
         </button>
       </div>

@@ -22,7 +22,27 @@
             </span>
           </div>
 
-          <h1 class="hero-title"><%= site.hero.title %> <span><%= site.hero.titleAccent %></span></h1>
+          <% const pt = site.hero.titleParticle || {}; %>
+          <h1
+            class="hero-title<%= pt.enabled !== false ? ' js-particle-title' : '' %>"
+            <% if (pt.enabled !== false) { %>
+              aria-label="<%= site.hero.title %> <%= site.hero.titleAccent %>"
+              data-particle-text="<%= site.hero.title %>"
+              data-particle-accent="<%= site.hero.titleAccent %>"
+              data-particle-respect-reduced-motion="<%= pt.respectReducedMotion ? 'true' : 'false' %>"
+              data-particle-gap="<%= pt.gap ?? 3 %>"
+              data-particle-radius="<%= pt.radius ?? 88 %>"
+              data-particle-force="<%= pt.force ?? 9.5 %>"
+              data-particle-return-ease="<%= pt.returnEase ?? 0.085 %>"
+              data-particle-friction="<%= pt.friction ?? 0.84 %>"
+              data-particle-size="<%= pt.particleSize ?? 1.55 %>"
+            <% } %>
+          >
+            <span class="hero-title-fallback"><span class="hero-title-primary"><%= site.hero.title %></span> <span class="hero-title-accent"><%= site.hero.titleAccent %></span></span>
+            <% if (pt.enabled !== false) { %>
+            <canvas class="hero-particle-canvas" aria-hidden="true"></canvas>
+            <% } %>
+          </h1>
           <% const scramble = site.hero.subtitleScramble || {}; %>
           <% const scramblePhrases = Array.isArray(scramble.phrases) && scramble.phrases.length ? scramble.phrases : [site.hero.subtitle]; %>
           <p
@@ -40,11 +60,11 @@
           ><%= site.hero.subtitle %></p>
 
           <div class="hero-actions">
-            <a href="#menu" class="btn btn-gold">
+            <a href="#menu" class="btn btn-gold btn-shimmer">
               Lihat Menu
               <%- include('icons', { name: 'arrow-right', size: 16 }) %>
             </a>
-            <a href="#takeaway" class="btn btn-outline">Pesan Antar</a>
+            <a href="#takeaway" class="btn btn-outline btn-shimmer">Pesan Antar</a>
           </div>
         </div>
 

@@ -1,4 +1,4 @@
-    <!-- Gallery Section -->
+    <!-- Gallery Section (GSAP 3D Coverflow Carousel) -->
     <section id="gallery" class="section">
       <div class="container">
         <div class="section-header text-center reveal">
@@ -7,36 +7,85 @@
           <p class="section-subtitle"><%= site.gallery.subtitle %></p>
         </div>
 
-        <div class="wave-gallery-wrap reveal">
-          <div class="wave-gallery-bar">
-            <p class="wave-gallery-help" id="wave-gallery-help" aria-live="polite">
-              <%= site.gallery.helpText %>
-            </p>
-            <button type="button" class="wave-gallery-zoom" id="wave-gallery-zoom" hidden>
+        <% const cf = site.gallery.coverflow || {}; %>
+        <div class="coverflow-gallery-wrap reveal">
+          <div class="coverflow-bar">
+            <div class="coverflow-meta">
+              <span class="coverflow-counter" id="coverflow-counter">1 / <%= gallery.length %></span>
+              <p class="coverflow-caption" id="coverflow-caption" aria-live="polite"><%= gallery[0] ? gallery[0].caption : '' %></p>
+            </div>
+            <button type="button" class="coverflow-zoom btn-shimmer" id="coverflow-zoom">
               <%- include('icons', { name: 'zoom', size: 15 }) %>
               <span>Layar Penuh</span>
             </button>
           </div>
 
-          <div class="wave-gallery-board">
-            <div class="wave-gallery" id="wave-gallery" data-rows="<%= site.gallery.rows %>" data-cols="<%= site.gallery.cols %>">
-              <% gallery.forEach(function (item) { %>
-              <button type="button" class="wave-tile gallery-item show-front" data-row="<%= item.row %>" data-col="<%= item.col %>" data-full="<%= item.full %>" data-caption="<%= item.caption %>" aria-label="<%= item.ariaLabel %>">
-                <span class="wave-tile-back" aria-hidden="true"><span class="wave-tile-back-inner"></span></span>
-                <span class="wave-tile-front">
-                  <% if (item.usePicture) { %>
-                  <picture>
-                    <source srcset="<%= item.full %>" type="image/jpg">
-                    <img src="<%= item.full %>" alt="<%= item.alt %>" loading="lazy" width="480" height="360">
-                  </picture>
-                  <% } else { %>
-                  <img src="<%= item.full %>" alt="<%= item.alt %>" loading="lazy" width="480" height="360">
-                  <% } %>
-                  <span class="wave-tile-label"><%= item.label %></span>
-                </span>
-              </button>
+          <div class="coverflow-stage-wrap">
+            <button type="button" class="coverflow-nav coverflow-prev btn-shimmer" id="coverflow-prev" aria-label="Foto sebelumnya">
+              <%- include('icons', { name: 'chevron-left', size: 22 }) %>
+            </button>
+
+            <div
+              class="coverflow-stage"
+              id="coverflow-gallery"
+              tabindex="0"
+              role="region"
+              aria-roledescription="carousel"
+              aria-label="<%= site.gallery.title %>"
+              data-coverflow-duration="<%= cf.duration ?? 0.72 %>"
+              data-coverflow-autoplay="<%= cf.autoplay !== false ? 'true' : 'false' %>"
+              data-coverflow-autoplay-delay="<%= cf.autoplayDelay ?? 4.5 %>"
+              data-coverflow-visible-sides="<%= cf.visibleSides ?? 3 %>"
+              data-coverflow-respect-reduced-motion="<%= cf.respectReducedMotion ? 'true' : 'false' %>"
+            >
+              <div class="coverflow-track">
+                <% gallery.forEach(function (item, idx) { %>
+                <button
+                  type="button"
+                  class="coverflow-card gallery-item<%= idx === 0 ? ' is-active' : '' %>"
+                  data-index="<%= idx %>"
+                  data-full="<%= item.full %>"
+                  data-caption="<%= item.caption %>"
+                  aria-label="<%= item.ariaLabel %>"
+                >
+                  <span class="coverflow-card-media">
+                    <% if (item.usePicture) { %>
+                    <picture>
+                      <source srcset="<%= item.full %>" type="image/jpg">
+                      <img src="<%= item.full %>" alt="<%= item.alt %>" loading="<%= idx < 3 || idx === gallery.length - 1 ? 'eager' : 'lazy' %>" width="480" height="360" draggable="false">
+                    </picture>
+                    <% } else { %>
+                    <img src="<%= item.full %>" alt="<%= item.alt %>" loading="<%= idx < 3 || idx === gallery.length - 1 ? 'eager' : 'lazy' %>" width="480" height="360" draggable="false">
+                    <% } %>
+                  </span>
+                  <span class="coverflow-card-overlay">
+                    <span class="coverflow-card-index"><%= String(idx + 1).padStart(2, '0') %></span>
+                    <span class="coverflow-card-label"><%= item.label %></span>
+                  </span>
+                </button>
+                <% }); %>
+              </div>
+            </div>
+
+            <button type="button" class="coverflow-nav coverflow-next btn-shimmer" id="coverflow-next" aria-label="Foto berikutnya">
+              <%- include('icons', { name: 'chevron-right', size: 22 }) %>
+            </button>
+          </div>
+
+          <div class="coverflow-footer">
+            <div class="coverflow-dots" id="coverflow-dots" role="tablist" aria-label="Pilih foto galeri">
+              <% gallery.forEach(function (item, idx) { %>
+              <button
+                type="button"
+                class="coverflow-dot<%= idx === 0 ? ' is-active' : '' %>"
+                role="tab"
+                aria-selected="<%= idx === 0 ? 'true' : 'false' %>"
+                aria-label="Foto <%= idx + 1 %>: <%= item.label %>"
+                data-index="<%= idx %>"
+              ></button>
               <% }); %>
             </div>
+            <p class="coverflow-hint">Geser atau pilih foto — klik foto tengah untuk layar penuh</p>
           </div>
         </div>
       </div>
