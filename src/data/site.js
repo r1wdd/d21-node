@@ -150,7 +150,7 @@ const site = {
     subtitle:
       "Dokumentasi sajian tumpeng, paket nasi box, dan pesanan spesial yang telah kami antarkan untuk pelanggan.",
     helpText: "Geser atau pilih foto — klik foto tengah untuk layar penuh",
-    rows: 3,
+    rows: Math.ceil(gallery.length / 4),
     cols: 4,
     coverflow: {
       enabled: true,

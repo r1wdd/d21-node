@@ -2230,6 +2230,16 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
   .coverflow-card-label {
     font-size: 0.8rem;
   }
+  .coverflow-dots {
+    gap: 0.36rem;
+  }
+  .coverflow-dot {
+    width: 8px;
+    height: 8px;
+  }
+  .coverflow-dot.is-active {
+    width: 22px;
+  }
   .delivery-grid {
     grid-template-columns: 1fr;
   }

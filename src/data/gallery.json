@@ -92,6 +92,16 @@
   {
     "row": 3,
     "col": 2,
+    "full": "assets/img/gallery/gallery-10.jpg",
+    "caption": "Pesanan Nasi Ayam Geprek Sambal Pedas Dapur21",
+    "ariaLabel": "Pesanan Nasi Ayam Geprek Sambal Pedas Dapur21",
+    "label": "Ayam Geprek & Bakci",
+    "usePicture": true,
+    "alt": "Pesanan Nasi Ayam Geprek Sambal Pedas Dapur21"
+  },
+  {
+    "row": 3,
+    "col": 3,
     "full": "assets/img/gallery/gallery-11.jpg",
     "caption": "Racikan Masakan Hangat Dapur21",
     "ariaLabel": "Racikan Masakan Hangat Dapur21",
@@ -101,7 +111,7 @@
   },
   {
     "row": 3,
-    "col": 3,
+    "col": 4,
     "full": "assets/img/gallery/gallery-12.jpg",
     "caption": "Sajian Spesial Dapur21",
     "ariaLabel": "Sajian Spesial Dapur21",
@@ -110,13 +120,133 @@
     "alt": "Sajian Spesial Dapur21"
   },
   {
-    "row": 3,
-    "col": 4,
+    "row": 4,
+    "col": 1,
     "full": "assets/img/gallery/gallery-13.jpg",
     "caption": "Kebersamaan Bersama Warung Dapur21",
     "ariaLabel": "Kebersamaan Bersama Warung Dapur21",
     "label": "Kebersamaan Dapur21",
     "usePicture": true,
     "alt": "Kebersamaan Bersama Warung Dapur21"
+  },
+  {
+    "row": 4,
+    "col": 2,
+    "full": "assets/img/gallery/gallery-14.jpg",
+    "caption": "Pesanan Puluhan Nasi Box Kemasan Stiker Dapur21",
+    "ariaLabel": "Pesanan Puluhan Nasi Box Kemasan Stiker Dapur21",
+    "label": "Pesanan Nasi Box Dapur21",
+    "usePicture": true,
+    "alt": "Pesanan Puluhan Nasi Box Kemasan Stiker Dapur21"
+  },
+  {
+    "row": 4,
+    "col": 3,
+    "full": "assets/img/gallery/gallery-15.jpg",
+    "caption": "Tampah Nasi Liwet Daun Pisang, Ayam Bakar & Lalapan",
+    "ariaLabel": "Tampah Nasi Liwet Daun Pisang, Ayam Bakar dan Lalapan",
+    "label": "Tampah Nasi Liwet & Ayam Bakar",
+    "usePicture": true,
+    "alt": "Tampah Nasi Liwet Daun Pisang, Ayam Bakar dan Lalapan"
+  },
+  {
+    "row": 4,
+    "col": 4,
+    "full": "assets/img/gallery/gallery-16.jpg",
+    "caption": "Sajian Tampah Ayam Bakar Madu, Tahu Tempe & Sambal",
+    "ariaLabel": "Sajian Tampah Ayam Bakar Madu, Tahu Tempe dan Sambal",
+    "label": "Sajian Tampah Ayam Bakar",
+    "usePicture": true,
+    "alt": "Sajian Tampah Ayam Bakar Madu, Tahu Tempe dan Sambal"
+  },
+  {
+    "row": 5,
+    "col": 1,
+    "full": "assets/img/gallery/gallery-17.jpg",
+    "caption": "Pesanan Nasi Box Ayam Katsu & Ayam Serundeng Dapur21",
+    "ariaLabel": "Pesanan Nasi Box Ayam Katsu dan Ayam Serundeng Dapur21",
+    "label": "Nasi Box Katsu & Serundeng",
+    "usePicture": true,
+    "alt": "Pesanan Nasi Box Ayam Katsu dan Ayam Serundeng Dapur21"
+  },
+  {
+    "row": 5,
+    "col": 2,
+    "full": "assets/img/gallery/gallery-18.jpg",
+    "caption": "Tampah Nasi Liwet Bungkus Daun Pisang & Ayam Serundeng",
+    "ariaLabel": "Tampah Nasi Liwet Bungkus Daun Pisang dan Ayam Serundeng",
+    "label": "Tampah Nasi Liwet Serundeng",
+    "usePicture": true,
+    "alt": "Tampah Nasi Liwet Bungkus Daun Pisang dan Ayam Serundeng"
+  },
+  {
+    "row": 5,
+    "col": 3,
+    "full": "assets/img/gallery/gallery-19.jpg",
+    "caption": "Pesanan Nasi Box Ayam Geprek Crispy & Sambal Segar",
+    "ariaLabel": "Pesanan Nasi Box Ayam Geprek Crispy dan Sambal Segar",
+    "label": "Nasi Box Ayam Geprek Crispy",
+    "usePicture": true,
+    "alt": "Pesanan Nasi Box Ayam Geprek Crispy dan Sambal Segar"
+  },
+  {
+    "row": 5,
+    "col": 4,
+    "full": "assets/img/gallery/gallery-20.jpg",
+    "caption": "Paket Thinwall Nasi Ayam Geprek Crispy & Sambal",
+    "ariaLabel": "Paket Thinwall Nasi Ayam Geprek Crispy dan Sambal",
+    "label": "Paket Thinwall Ayam Geprek",
+    "usePicture": true,
+    "alt": "Paket Thinwall Nasi Ayam Geprek Crispy dan Sambal"
+  },
+  {
+    "row": 6,
+    "col": 1,
+    "full": "assets/img/gallery/gallery-21.jpg",
+    "caption": "Paket Nasi Box Ayam Bakar, Tumis Sayur & Tahu Tempe",
+    "ariaLabel": "Paket Nasi Box Ayam Bakar, Tumis Sayur dan Tahu Tempe",
+    "label": "Nasi Box Ayam Bakar Komplit",
+    "usePicture": true,
+    "alt": "Paket Nasi Box Ayam Bakar, Tumis Sayur dan Tahu Tempe"
+  },
+  {
+    "row": 6,
+    "col": 2,
+    "full": "assets/img/gallery/gallery-22.jpg",
+    "caption": "Ayam Bakar Utuh Bumbu Kecap & Jeruk Limau Dapur21",
+    "ariaLabel": "Ayam Bakar Utuh Bumbu Kecap dan Jeruk Limau Dapur21",
+    "label": "Ayam Bakar Utuh Spesial",
+    "usePicture": true,
+    "alt": "Ayam Bakar Utuh Bumbu Kecap dan Jeruk Limau Dapur21"
+  },
+  {
+    "row": 6,
+    "col": 3,
+    "full": "assets/img/gallery/gallery-23.jpg",
+    "caption": "Paket Nasi Box Nasi Daun Pisang, Ayam Serundeng & Bihun",
+    "ariaLabel": "Paket Nasi Box Nasi Daun Pisang, Ayam Serundeng dan Bihun",
+    "label": "Nasi Box Daun Pisang Komplit",
+    "usePicture": true,
+    "alt": "Paket Nasi Box Nasi Daun Pisang, Ayam Serundeng dan Bihun"
+  },
+  {
+    "row": 6,
+    "col": 4,
+    "full": "assets/img/gallery/gallery-24.jpg",
+    "caption": "Pesanan Ayam Goreng Utuh Renyah Kemasan Box Dapur21",
+    "ariaLabel": "Pesanan Ayam Goreng Utuh Renyah Kemasan Box Dapur21",
+    "label": "Ayam Goreng Utuh Kremes",
+    "usePicture": true,
+    "alt": "Pesanan Ayam Goreng Utuh Renyah Kemasan Box Dapur21"
+  },
+  {
+    "row": 7,
+    "col": 1,
+    "full": "assets/img/gallery/gallery-25.jpg",
+    "caption": "Tumpeng Nasi Kuning Spesial Acara Ulang Tahun Dapur21",
+    "ariaLabel": "Tumpeng Nasi Kuning Spesial Acara Ulang Tahun Dapur21",
+    "label": "Tumpeng Nasi Kuning Komplit",
+    "usePicture": true,
+    "alt": "Tumpeng Nasi Kuning Spesial Acara Ulang Tahun Dapur21"
   }
 ]
