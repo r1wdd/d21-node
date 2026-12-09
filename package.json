@@ -9,7 +9,7 @@
     "test": "node test/verify.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=26.x"
   },
   "dependencies": {
     "compression": "^1.7.5",

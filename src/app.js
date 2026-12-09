@@ -148,4 +148,9 @@ function createApp() {
   return app;
 }
 
-module.exports = { createApp, buildSitemap, buildRobots };
+const app = createApp();
+app.createApp = createApp;
+app.buildSitemap = buildSitemap;
+app.buildRobots = buildRobots;
+
+module.exports = app;
