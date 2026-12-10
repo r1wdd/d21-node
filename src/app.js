@@ -70,6 +70,16 @@ function createApp() {
     })
   );
 
+  // Local Vercel Speed Insights browser ESM bundle
+  app.use(
+    "/assets/vendor/vercel/speed-insights",
+    express.static(path.join(ROOT, "node_modules", "@vercel", "speed-insights", "dist"), {
+      maxAge: staticMaxAge,
+      etag: true,
+      fallthrough: true,
+    })
+  );
+
   // Static assets (CSS / JS / images) with caching in production only.
   app.use(
     "/assets",
