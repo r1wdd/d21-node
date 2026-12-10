@@ -1685,7 +1685,20 @@
       }
     }
 
-    const revealItems = Array.from(document.querySelectorAll(".reveal"));
+    const storyProgressEl = document.getElementById("story-progress");
+    const storyRespectReduced = Boolean(
+      storyProgressEl && storyProgressEl.dataset.storyRespectReducedMotion === "true"
+    );
+    const storyEnabled = Boolean(
+      storyProgressEl &&
+      storyProgressEl.dataset.storyEnabled !== "false" &&
+      !(storyRespectReduced && prefersReducedMotion) &&
+      window.gsap
+    );
+
+    const revealItems = Array.from(document.querySelectorAll(".reveal")).filter(
+      (el) => !(storyEnabled && el.classList.contains("section-header"))
+    );
 
     if (prefersReducedMotion || !("IntersectionObserver" in window)) {
       revealItems.forEach((el) => el.classList.add("is-visible"));
@@ -1702,6 +1715,479 @@
         { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
       );
       revealItems.forEach((el) => revealObserver.observe(el));
+    }
+
+    /* ----------------------------------------------------------------------
+       8. GSAP Full Narrative Scroll Storyteller
+          (Drawings Draw + Shapes Morph + Matrix Decode)
+       ---------------------------------------------------------------------- */
+    if (storyProgressEl) {
+      const STORY_SHAPES = {
+        flame:
+          "M 50 8 C 56 20 63 26 70 36 C 77 46 80 54 79 64 C 78 74 71 82 62 86 C 56 89 53 90 50 90 C 47 90 44 89 38 86 C 29 82 22 74 21 64 C 20 54 23 46 30 36 C 37 26 44 20 50 8 Z",
+        bowl:
+          "M 50 24 C 60 24 70 30 82 38 C 88 42 88 52 84 62 C 80 72 71 80 62 84 C 57 86 54 87 50 87 C 46 87 43 86 38 84 C 29 80 20 72 16 62 C 12 52 12 42 18 38 C 30 30 40 24 50 24 Z",
+        star:
+          "M 50 8 C 54 24 58 32 65 35 C 72 38 80 44 92 50 C 80 56 72 62 65 65 C 58 68 54 76 50 92 C 46 76 42 68 35 65 C 28 62 20 56 8 50 C 20 44 28 38 35 35 C 42 32 46 24 50 8 Z",
+        wing:
+          "M 50 12 C 62 18 74 24 84 32 C 90 37 92 44 90 52 C 88 60 76 68 66 76 C 60 81 55 86 50 90 C 45 86 40 81 34 76 C 24 68 12 60 10 52 C 8 44 10 37 16 32 C 26 24 38 18 50 12 Z",
+        lens:
+          "M 50 14 C 66 14 78 16 82 26 C 86 36 86 44 86 50 C 86 56 86 64 82 74 C 78 84 66 86 50 86 C 34 86 22 84 18 74 C 14 64 14 56 14 50 C 14 44 14 36 18 26 C 22 16 34 14 50 14 Z",
+        pin:
+          "M 50 10 C 66 10 78 20 81 35 C 83 45 80 56 73 66 C 67 75 59 83 54 88 C 52 90 51 92 50 92 C 49 92 48 90 46 88 C 41 83 33 75 27 66 C 20 56 17 45 19 35 C 22 20 34 10 50 10 Z",
+      };
+
+      const storyProgressFill = document.getElementById("story-progress-fill");
+      const storyRailDrawPath = document.getElementById("story-rail-draw-path");
+      const storyMorphRing = document.getElementById("story-morph-ring");
+      const storyMorphPath = document.getElementById("story-morph-path");
+      const storyMorphAccent = document.getElementById("story-morph-accent");
+      const storyMorphCode = document.getElementById("story-morph-code");
+      const storyPill = document.getElementById("story-pill");
+      const storyPillMorphPath = document.getElementById("story-pill-morph-path");
+      const storyPillNum = document.getElementById("story-pill-num");
+      const storyPillBody = document.getElementById("story-pill-body");
+      const storyPillCode = document.getElementById("story-pill-code");
+      const storyPillTitle = document.getElementById("story-pill-title");
+      const storyPillCaption = document.getElementById("story-pill-caption");
+      const storyPillArrow = storyPill ? storyPill.querySelector(".story-pill-arrow") : null;
+      const railItems = Array.from(document.querySelectorAll(".story-rail-item"));
+
+      const chapters = railItems
+        .map((item) => {
+          const targetId = item.dataset.storyTarget || "";
+          const section = document.getElementById(targetId);
+          return section
+            ? {
+                id: targetId,
+                num: item.dataset.storyNum || "01",
+                label: item.dataset.storyLabel || "",
+                code: item.dataset.storyCode || "",
+                title: item.dataset.storyTitle || "",
+                caption: item.dataset.storyCaption || "",
+                shapeKey: item.dataset.storyShape || "flame",
+                link: item,
+                section,
+              }
+            : null;
+        })
+        .filter(Boolean);
+
+      if (storyEnabled && chapters.length) {
+        const gsap = window.gsap;
+        if (window.ScrambleTextPlugin) {
+          gsap.registerPlugin(window.ScrambleTextPlugin);
+        }
+
+        const drawEnabled = storyProgressEl.dataset.storyDrawEnabled !== "false";
+        const morphEnabled = storyProgressEl.dataset.storyMorphEnabled !== "false";
+        const matrixEnabled = storyProgressEl.dataset.storyMatrixEnabled !== "false";
+        const matrixChars =
+          storyProgressEl.dataset.storyMatrixChars || "01◈◇◆▓▒░<>/\\アイウエオ";
+        const matrixDurationRaw = Number(storyProgressEl.dataset.storyMatrixDuration);
+        const matrixDuration =
+          Number.isFinite(matrixDurationRaw) && matrixDurationRaw > 0 ? matrixDurationRaw : 0.9;
+        const matrixHeaderDurationRaw = Number(
+          storyProgressEl.dataset.storyMatrixHeaderDuration
+        );
+        const matrixHeaderDuration =
+          Number.isFinite(matrixHeaderDurationRaw) && matrixHeaderDurationRaw > 0
+            ? matrixHeaderDurationRaw
+            : 1.1;
+
+        const rawDepth = Number(storyProgressEl.dataset.storyParallaxDepth);
+        const parallaxDepth = Number.isFinite(rawDepth)
+          ? Math.max(0, Math.min(36, rawDepth))
+          : 14;
+
+        const setProgressScale = storyProgressFill
+          ? gsap.quickTo(storyProgressFill, "scaleX", {
+              duration: 0.2,
+              ease: "power2.out",
+            })
+          : null;
+
+        const initDrawPath = (path) => {
+          if (!path) return null;
+          let len = 1;
+          try {
+            len = Math.max(1, path.getTotalLength());
+          } catch (_err) {
+            len = 120;
+          }
+          path.style.strokeDasharray = `${len}`;
+          path.style.strokeDashoffset = `${len}`;
+          return {
+            path,
+            len,
+            setOffset: gsap.quickTo(path, "strokeDashoffset", {
+              duration: 0.28,
+              ease: "power2.out",
+            }),
+          };
+        };
+
+        const globalDrawPaths = [];
+        if (drawEnabled) {
+          [storyRailDrawPath, storyMorphRing, storyMorphAccent].forEach((p) => {
+            const entry = initDrawPath(p);
+            if (entry) globalDrawPaths.push(entry);
+          });
+        }
+
+        const flourishGroups = Array.from(
+          document.querySelectorAll(".story-draw-flourish")
+        ).map((svg) => {
+          const header = svg.closest(".section-header") || svg;
+          const entries = drawEnabled
+            ? Array.from(svg.querySelectorAll(".js-story-draw-path"))
+                .map((p) => initDrawPath(p))
+                .filter(Boolean)
+            : [];
+          return { svg, header, entries };
+        });
+
+        const chapterShapes = chapters.map(
+          (ch) => STORY_SHAPES[ch.shapeKey] || STORY_SHAPES.flame
+        );
+        const morphPairs = [];
+        if (morphEnabled && chapterShapes.length > 1) {
+          for (let i = 0; i < chapterShapes.length - 1; i += 1) {
+            morphPairs.push(gsap.utils.interpolate(chapterShapes[i], chapterShapes[i + 1]));
+          }
+        }
+        const setMorphRotate = storyMorphPath
+          ? gsap.quickTo(storyMorphPath, "rotation", { duration: 0.35, ease: "power2.out" })
+          : null;
+        const setMorphScale = storyMorphPath
+          ? gsap.quickTo(storyMorphPath, "scale", { duration: 0.35, ease: "power2.out" })
+          : null;
+
+        const matrixDecodeText = (el, targetText, { duration = matrixDuration } = {}) => {
+          if (!el || typeof targetText !== "string") return;
+          el.setAttribute("aria-label", targetText);
+          if (!matrixEnabled || !targetText.length) {
+            el.textContent = targetText;
+            return;
+          }
+
+          gsap.killTweensOf(el);
+          el.classList.add("is-matrix-decoding");
+
+          if (window.ScrambleTextPlugin) {
+            gsap.to(el, {
+              duration,
+              ease: "none",
+              overwrite: "auto",
+              scrambleText: {
+                text: targetText,
+                chars: matrixChars,
+                revealDelay: 0.08,
+                speed: 0.55,
+                newClass: "matrix-char-resolved",
+                oldClass: "matrix-char-glyph",
+              },
+              onComplete: () => {
+                el.classList.remove("is-matrix-decoding");
+                el.textContent = targetText;
+              },
+            });
+            return;
+          }
+
+          const state = { p: 0 };
+          const charPool = Array.from(matrixChars);
+          gsap.to(state, {
+            p: 1,
+            duration,
+            ease: "none",
+            onUpdate: () => {
+              const revealedCount = Math.floor(state.p * targetText.length);
+              let out = targetText.slice(0, revealedCount);
+              for (let i = revealedCount; i < targetText.length; i += 1) {
+                const ch = targetText[i];
+                out +=
+                  ch === " "
+                    ? " "
+                    : charPool[(i + Math.floor(state.p * 29)) % charPool.length] || "#";
+              }
+              el.textContent = out;
+            },
+            onComplete: () => {
+              el.classList.remove("is-matrix-decoding");
+              el.textContent = targetText;
+            },
+          });
+        };
+
+        let activeChapterIdx = -1;
+
+        const setActiveChapter = (idx, animate = true) => {
+          if (idx < 0 || idx >= chapters.length || idx === activeChapterIdx) return;
+          activeChapterIdx = idx;
+          const current = chapters[idx];
+          const next = chapters[idx + 1] || chapters[0];
+
+          chapters.forEach((ch, chIdx) => {
+            const isActive = chIdx === idx;
+            const isPassed = chIdx < idx;
+            ch.link.classList.toggle("is-active", isActive);
+            ch.link.classList.toggle("is-passed", isPassed);
+            ch.link.setAttribute("aria-current", isActive ? "step" : "false");
+          });
+
+          if (storyPill) {
+            storyPill.dataset.nextChapter = next.id;
+            if (storyPillArrow) {
+              storyPillArrow.textContent =
+                idx === chapters.length - 1 ? "\u2191" : "\u2193";
+            }
+          }
+
+          if (storyPillNum) {
+            storyPillNum.textContent = current.num;
+            if (animate) {
+              gsap.fromTo(
+                storyPillNum,
+                { scale: 0.82 },
+                { scale: 1, duration: 0.34, ease: "back.out(1.8)", overwrite: "auto" }
+              );
+            }
+          }
+
+          if (animate) {
+            if (storyMorphCode && current.code) {
+              matrixDecodeText(storyMorphCode, current.code, {
+                duration: matrixDuration * 0.82,
+              });
+            }
+            if (storyPillCode && current.code) {
+              matrixDecodeText(storyPillCode, current.code, {
+                duration: matrixDuration * 0.82,
+              });
+            }
+            if (storyPillTitle) {
+              matrixDecodeText(storyPillTitle, current.title, {
+                duration: matrixDuration * 0.9,
+              });
+            }
+            if (storyPillCaption) {
+              matrixDecodeText(storyPillCaption, current.caption, {
+                duration: matrixDuration,
+              });
+            }
+            if (storyPillBody) {
+              gsap.fromTo(
+                storyPillBody,
+                { y: 6, opacity: 0.45 },
+                { y: 0, opacity: 1, duration: 0.32, ease: "power2.out", overwrite: "auto" }
+              );
+            }
+          } else {
+            if (storyMorphCode && current.code) storyMorphCode.textContent = current.code;
+            if (storyPillCode && current.code) storyPillCode.textContent = current.code;
+            if (storyPillTitle) storyPillTitle.textContent = current.title;
+            if (storyPillCaption) storyPillCaption.textContent = current.caption;
+          }
+        };
+
+        const sectionHeaders = Array.from(document.querySelectorAll(".section-header"));
+        const headerParallaxSetters = [];
+
+        sectionHeaders.forEach((header) => {
+          header.classList.add("is-story-pending");
+          headerParallaxSetters.push({
+            el: header,
+            setY: gsap.quickTo(header, "y", { duration: 0.35, ease: "power2.out" }),
+          });
+
+          const children = Array.from(header.children);
+          if (!children.length || !("IntersectionObserver" in window)) {
+            header.classList.add("is-visible");
+            return;
+          }
+          gsap.set(children, { y: 24, opacity: 0 });
+        });
+
+        if ("IntersectionObserver" in window && sectionHeaders.length) {
+          const headerObserver = new IntersectionObserver(
+            (entries, obs) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const header = entry.target;
+                header.classList.add("is-visible");
+                const children = Array.from(header.children);
+                if (children.length) {
+                  gsap.to(children, {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.72,
+                    stagger: 0.1,
+                    ease: "power3.out",
+                    overwrite: "auto",
+                    clearProps: "transform,opacity",
+                  });
+                }
+
+                const eyebrow = header.querySelector(".section-eyebrow");
+                const title = header.querySelector(".section-title");
+                if (eyebrow && eyebrow.dataset.matrixDecoded !== "1") {
+                  eyebrow.dataset.matrixDecoded = "1";
+                  matrixDecodeText(eyebrow, (eyebrow.textContent || "").trim(), {
+                    duration: matrixHeaderDuration * 0.8,
+                  });
+                }
+                if (title && title.dataset.matrixDecoded !== "1") {
+                  title.dataset.matrixDecoded = "1";
+                  matrixDecodeText(title, (title.textContent || "").trim(), {
+                    duration: matrixHeaderDuration,
+                  });
+                }
+
+                obs.unobserve(header);
+              });
+            },
+            { threshold: 0.14, rootMargin: "0px 0px -36px 0px" }
+          );
+          sectionHeaders.forEach((header) => headerObserver.observe(header));
+        }
+
+        const updateStory = () => {
+          const docHeight = document.documentElement.scrollHeight;
+          const winHeight = window.innerHeight || 1;
+          const scrollable = Math.max(0, docHeight - winHeight);
+          const scrollY = window.scrollY || window.pageYOffset || 0;
+          const progress = scrollable > 0 ? Math.min(1, Math.max(0, scrollY / scrollable)) : 0;
+
+          if (setProgressScale) setProgressScale(progress);
+
+          if (drawEnabled && globalDrawPaths.length) {
+            globalDrawPaths.forEach(({ len, setOffset }) => {
+              setOffset(len * (1 - progress));
+            });
+          }
+
+          if (drawEnabled && flourishGroups.length) {
+            const drawStart = winHeight * 0.94;
+            const drawEnd = winHeight * 0.36;
+            const span = Math.max(1, drawStart - drawEnd);
+            flourishGroups.forEach(({ header, entries }) => {
+              if (!entries.length) return;
+              const rect = header.getBoundingClientRect();
+              if (rect.bottom < -80 || rect.top > winHeight + 80) return;
+              const ratio = Math.min(1, Math.max(0, (drawStart - rect.top) / span));
+              entries.forEach(({ len, setOffset }) => {
+                setOffset(len * (1 - ratio));
+              });
+            });
+          }
+
+          if (storyPill) {
+            storyPill.classList.toggle("is-visible", scrollY > 110);
+          }
+
+          const triggerLine = winHeight * 0.42;
+          let nextIdx = 0;
+          if (scrollable > 0 && scrollY + winHeight >= docHeight - 28) {
+            nextIdx = chapters.length - 1;
+          } else {
+            for (let i = 0; i < chapters.length; i += 1) {
+              const rect = chapters[i].section.getBoundingClientRect();
+              if (rect.top <= triggerLine) {
+                nextIdx = i;
+              }
+            }
+          }
+          setActiveChapter(nextIdx, activeChapterIdx !== -1);
+
+          if (morphEnabled && morphPairs.length) {
+            const tops = chapters.map(
+              (ch) => ch.section.getBoundingClientRect().top + scrollY
+            );
+            const focusScroll = scrollY + triggerLine;
+            let floatIdx = 0;
+            if (focusScroll >= tops[tops.length - 1]) {
+              floatIdx = chapters.length - 1;
+            } else if (focusScroll > tops[0]) {
+              for (let i = 0; i < tops.length - 1; i += 1) {
+                if (focusScroll >= tops[i] && focusScroll <= tops[i + 1]) {
+                  const segSpan = Math.max(1, tops[i + 1] - tops[i]);
+                  floatIdx = i + (focusScroll - tops[i]) / segSpan;
+                  break;
+                }
+              }
+            }
+            const maxSeg = morphPairs.length - 1;
+            const segIdx = Math.min(maxSeg, Math.max(0, Math.floor(floatIdx)));
+            const localT =
+              floatIdx >= chapters.length - 1
+                ? 1
+                : Math.min(1, Math.max(0, floatIdx - segIdx));
+            const morphedD = morphPairs[segIdx](localT);
+            if (storyMorphPath) storyMorphPath.setAttribute("d", morphedD);
+            if (storyPillMorphPath) storyPillMorphPath.setAttribute("d", morphedD);
+            if (setMorphRotate) setMorphRotate(progress * 18 - 9);
+            if (setMorphScale) {
+              setMorphScale(0.94 + Math.sin(localT * Math.PI) * 0.1);
+            }
+          }
+
+          if (parallaxDepth > 0) {
+            const viewportMid = winHeight * 0.5;
+            headerParallaxSetters.forEach(({ el, setY }) => {
+              const rect = el.getBoundingClientRect();
+              if (rect.bottom < -120 || rect.top > winHeight + 120) return;
+              const center = rect.top + rect.height * 0.5;
+              const norm = Math.max(-1, Math.min(1, (center - viewportMid) / viewportMid));
+              setY(Math.round(norm * parallaxDepth * 10) / 10);
+            });
+          }
+        };
+
+        let storyRafPending = false;
+        const scheduleStoryUpdate = () => {
+          if (storyRafPending) return;
+          storyRafPending = true;
+          window.requestAnimationFrame(() => {
+            storyRafPending = false;
+            updateStory();
+          });
+        };
+
+        const refreshDrawLengths = () => {
+          const refreshList = [...globalDrawPaths];
+          flourishGroups.forEach((g) => refreshList.push(...g.entries));
+          refreshList.forEach((item) => {
+            try {
+              const newLen = Math.max(1, item.path.getTotalLength());
+              item.len = newLen;
+              item.path.style.strokeDasharray = `${newLen}`;
+            } catch (_err) {
+              // ignore unrendered SVG errors
+            }
+          });
+          scheduleStoryUpdate();
+        };
+
+        window.addEventListener("scroll", scheduleStoryUpdate, { passive: true });
+        window.addEventListener("resize", refreshDrawLengths, { passive: true });
+
+        if (storyPill) {
+          storyPill.addEventListener("click", () => {
+            const targetId = storyPill.dataset.nextChapter;
+            const targetSection = targetId ? document.getElementById(targetId) : null;
+            if (targetSection) {
+              targetSection.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          });
+        }
+
+        updateStory();
+      } else {
+        document
+          .querySelectorAll(".section-header")
+          .forEach((header) => header.classList.add("is-visible"));
+      }
     }
   });
 })();

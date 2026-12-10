@@ -5,6 +5,7 @@
           <div class="section-eyebrow"><%= site.takeaway.eyebrow %></div>
           <h2 class="section-title"><%= site.takeaway.title %></h2>
           <p class="section-subtitle"><%= site.takeaway.subtitle %></p>
+          <%- include('story-flourish') %>
         </div>
 
         <% const dropCfg = (site.ui && site.ui.gravityCardDrop) || {}; %>

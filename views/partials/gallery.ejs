@@ -5,6 +5,7 @@
           <div class="section-eyebrow"><%= site.gallery.eyebrow %></div>
           <h2 class="section-title"><%= site.gallery.title %></h2>
           <p class="section-subtitle"><%= site.gallery.subtitle %></p>
+          <%- include('story-flourish') %>
         </div>
 
         <% const cf = site.gallery.coverflow || {}; %>
