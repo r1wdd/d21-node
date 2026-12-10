@@ -28,9 +28,19 @@
 
         <p class="menu-status-line" id="menu-status-line" aria-live="polite">Menampilkan <%= menuItems.length %> dari <%= totalMenuCount %> menu</p>
 
-        <div class="menu-grid" id="menu-grid">
-          <% menuItems.forEach(function (item) { %>
-          <article class="menu-card reveal" data-category="<%= item.categoryAttr %>" data-name="<%= item.keywords %>">
+        <% const staggerCfg = (site.ui && site.ui.menuCardStagger) || {}; %>
+        <div
+          class="menu-grid"
+          id="menu-grid"
+          data-stagger-enabled="<%= staggerCfg.enabled !== false ? 'true' : 'false' %>"
+          data-stagger-respect-reduced-motion="<%= staggerCfg.respectReducedMotion ? 'true' : 'false' %>"
+          data-stagger-duration="<%= staggerCfg.duration ?? 0.62 %>"
+          data-stagger-step="<%= staggerCfg.stagger ?? 0.085 %>"
+          data-stagger-distance="<%= staggerCfg.distance ?? 44 %>"
+          data-stagger-y="<%= staggerCfg.yOffset ?? 22 %>"
+        >
+          <% menuItems.forEach(function (item, idx) { %>
+          <article class="menu-card js-menu-slide" data-card-index="<%= idx %>" data-category="<%= item.categoryAttr %>" data-name="<%= item.keywords %>">
             <div class="menu-thumb-wrap">
               <picture>
                 <% if (item.image.avif) { %><source srcset="<%= item.image.avif %>" type="image/avif"><% } %>

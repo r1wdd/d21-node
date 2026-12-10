@@ -957,6 +957,7 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
+  overflow-x: clip;
 }
 
 .menu-card {
@@ -979,6 +980,15 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
 
 .menu-card[hidden] {
   display: none;
+}
+
+.menu-card.is-slide-pending {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.menu-card.is-sliding {
+  will-change: transform, opacity;
 }
 
 /* Circular Dish Thumbnail — scale(1.08) crops baked-in dark corners & red ring cleanly */
@@ -1148,12 +1158,18 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
   color: var(--gold-light);
 }
 
+.specials-stage {
+  perspective: 1400px;
+}
+
 .specials-panels {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 2.25rem;
   box-shadow: var(--shadow-card);
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
 .specials-panel {
@@ -1206,6 +1222,13 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
   margin-bottom: 1.5rem;
 }
 
+.specials-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
 .specials-visual {
   display: grid;
   place-items: center;
@@ -1239,6 +1262,114 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
   height: 100%;
   object-fit: cover;
   transform: scale(1.08);
+}
+
+.specials-flip-card {
+  width: 100%;
+  height: 100%;
+  perspective: 1000px;
+  cursor: pointer;
+  border-radius: 50%;
+  outline: none;
+}
+
+.specials-flip-card:focus-visible {
+  box-shadow: 0 0 0 3px var(--gold-light);
+}
+
+.specials-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.specials-flip-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.specials-flip-front {
+  transform: rotateY(0deg) translateZ(1px);
+}
+
+.specials-flip-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: rgba(12, 11, 9, 0.84);
+  backdrop-filter: blur(6px);
+  color: var(--gold-light);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.specials-flip-back {
+  transform: rotateY(180deg) translateZ(1px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.45rem;
+  padding: 1.35rem 1.2rem;
+  border: 2px solid var(--gold);
+  background: radial-gradient(circle at 30% 20%, rgba(212, 168, 83, 0.24) 0%, rgba(20, 18, 15, 0.96) 72%);
+  box-shadow: var(--shadow-elevated), inset 0 0 28px rgba(212, 168, 83, 0.16);
+}
+
+.specials-flip-back-kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.specials-flip-back-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.specials-flip-back-note {
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+.specials-flip-back-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.2rem;
+  padding: 0.34rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--gold) 0%, #bf9037 100%);
+  color: #120f0a;
+  font-size: 0.74rem;
+  font-weight: 700;
+  --shimmer-color: rgba(255, 255, 255, 0.58);
+}
+
+.specials-flip-back-cta:hover {
+  color: #120f0a;
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
 }
 
 /* ==========================================================================
@@ -1282,6 +1413,16 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
   border-color: var(--platform-color, var(--gold));
   box-shadow: var(--shadow-card);
   color: var(--text-primary);
+}
+
+.delivery-card.is-drop-pending {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.delivery-card.is-dropping {
+  will-change: transform, opacity;
+  transition: none;
 }
 
 .delivery-card--shopee { --platform-color: #ee4d2d; }
@@ -2173,12 +2314,25 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
     grid-template-columns: 1fr;
     text-align: center;
   }
+  .specials-panel-actions {
+    justify-content: center;
+  }
   .specials-visual {
     order: -1;
   }
   .specials-halo {
     width: 200px;
     height: 200px;
+  }
+  .specials-flip-back {
+    padding: 0.95rem 0.85rem;
+    gap: 0.3rem;
+  }
+  .specials-flip-back-title {
+    font-size: 0.92rem;
+  }
+  .specials-flip-back-note {
+    font-size: 0.68rem;
   }
   .contact-grid {
     grid-template-columns: 1fr;

@@ -7,9 +7,19 @@
           <p class="section-subtitle"><%= site.takeaway.subtitle %></p>
         </div>
 
-        <div class="delivery-grid">
-          <% site.takeaway.channels.forEach(function (channel) { %>
-          <div class="delivery-card <%= channel.modifier %> reveal">
+        <% const dropCfg = (site.ui && site.ui.gravityCardDrop) || {}; %>
+        <div
+          class="delivery-grid"
+          id="delivery-grid"
+          data-drop-enabled="<%= dropCfg.enabled !== false ? 'true' : 'false' %>"
+          data-drop-respect-reduced-motion="<%= dropCfg.respectReducedMotion ? 'true' : 'false' %>"
+          data-drop-height="<%= dropCfg.dropHeight ?? 190 %>"
+          data-drop-duration="<%= dropCfg.duration ?? 1.05 %>"
+          data-drop-stagger="<%= dropCfg.stagger ?? 0.14 %>"
+          data-drop-max-tilt="<%= dropCfg.maxTilt ?? 7 %>"
+        >
+          <% site.takeaway.channels.forEach(function (channel, idx) { %>
+          <div class="delivery-card <%= channel.modifier %> js-gravity-card" data-drop-index="<%= idx %>">
             <div>
               <div class="delivery-icon-badge delivery-icon-badge--img" aria-hidden="true">
                 <img src="<%= channel.icon %>" alt="" width="40" height="40" loading="lazy">

@@ -14,28 +14,55 @@
             <% }); %>
           </div>
 
-          <div class="specials-panels">
-            <% specials.forEach(function (item, index) { %>
-            <div class="specials-panel" role="tabpanel" id="<%= item.panelId %>" aria-labelledby="<%= item.tabId %>"<%- index === 0 ? '' : ' hidden' %>>
-              <div>
-                <span class="specials-kicker"><%= item.kicker %></span>
-                <h3 class="specials-title"><%= item.title %></h3>
-                <p class="specials-lead"><%= item.lead %></p>
-                <p class="specials-body"><%= item.body %></p>
-                <a href="<%= item.cta.href %>" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm btn-shimmer"><%= item.cta.label %></a>
-              </div>
-              <div class="specials-visual">
-                <div class="specials-halo">
-                  <div class="specials-img-frame">
-                    <picture>
-                      <% if (item.image.avif) { %><source srcset="<%= item.image.avif %>" type="image/avif"><% } %>
-                      <img src="<%= item.image.fallback %>" alt="<%= item.image.alt %>" loading="lazy" width="<%= item.image.width %>" height="<%= item.image.height %>">
-                    </picture>
+          <% const flipCfg = (site.ui && site.ui.specialsCardFlip) || {}; %>
+          <div class="specials-stage">
+            <div
+              class="specials-panels"
+              id="specials-panels"
+              data-flip-enabled="<%= flipCfg.enabled !== false ? 'true' : 'false' %>"
+              data-flip-respect-reduced-motion="<%= flipCfg.respectReducedMotion ? 'true' : 'false' %>"
+              data-flip-tab-duration="<%= flipCfg.tabFlipDuration ?? 0.56 %>"
+              data-flip-card-duration="<%= flipCfg.cardFlipDuration ?? 0.72 %>"
+              data-flip-on-hover="<%= flipCfg.flipOnHover !== false ? 'true' : 'false' %>"
+            >
+              <% specials.forEach(function (item, index) { %>
+              <div class="specials-panel" role="tabpanel" id="<%= item.panelId %>" aria-labelledby="<%= item.tabId %>"<%- index === 0 ? '' : ' hidden' %>>
+                <div>
+                  <span class="specials-kicker"><%= item.kicker %></span>
+                  <h3 class="specials-title"><%= item.title %></h3>
+                  <p class="specials-lead"><%= item.lead %></p>
+                  <p class="specials-body"><%= item.body %></p>
+                  <div class="specials-panel-actions">
+                    <a href="<%= item.cta.href %>" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm btn-shimmer"><%= item.cta.label %></a>
+                    <button type="button" class="btn btn-outline btn-sm btn-shimmer specials-flip-btn" aria-pressed="false">Balik 3D &#8635;</button>
+                  </div>
+                </div>
+                <div class="specials-visual">
+                  <div class="specials-halo">
+                    <div class="specials-flip-card" tabindex="0" role="button" aria-pressed="false" aria-label="Balik kartu 3D <%= item.title %>">
+                      <div class="specials-flip-inner">
+                        <div class="specials-flip-face specials-flip-front">
+                          <div class="specials-img-frame">
+                            <picture>
+                              <% if (item.image.avif) { %><source srcset="<%= item.image.avif %>" type="image/avif"><% } %>
+                              <img src="<%= item.image.fallback %>" alt="<%= item.image.alt %>" loading="lazy" width="<%= item.image.width %>" height="<%= item.image.height %>">
+                            </picture>
+                          </div>
+                          <span class="specials-flip-badge" aria-hidden="true">3D Flip &#8635;</span>
+                        </div>
+                        <div class="specials-flip-face specials-flip-back">
+                          <span class="specials-flip-back-kicker"><%= item.kicker %></span>
+                          <strong class="specials-flip-back-title"><%= item.title %></strong>
+                          <span class="specials-flip-back-note">Dimasak hangat setiap pagi · Dapur21</span>
+                          <a href="<%= item.cta.href %>" target="_blank" rel="noopener noreferrer" class="specials-flip-back-cta btn-shimmer">Pesan WA &rarr;</a>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
+              <% }); %>
             </div>
-            <% }); %>
           </div>
         </div>
       </div>

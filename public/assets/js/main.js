@@ -818,8 +818,9 @@
     updateOpenStatus();
 
     /* ----------------------------------------------------------------------
-       4. Menu Filter & Live Search
+       4. Menu Filter, Live Search & GSAP Card Slide-In Stagger
        ---------------------------------------------------------------------- */
+    const menuGrid = document.getElementById("menu-grid");
     const filterButtons = Array.from(document.querySelectorAll(".filter-pill[data-filter]"));
     const menuCards = Array.from(document.querySelectorAll("#menu-grid .menu-card"));
     const searchInput = document.getElementById("menu-search");
@@ -827,9 +828,88 @@
     const statusLine = document.getElementById("menu-status-line");
     const menuEmpty = document.getElementById("menu-empty");
 
+    const staggerEnabled = !menuGrid || menuGrid.dataset.staggerEnabled !== "false";
+    const staggerRespectReduced = Boolean(menuGrid && menuGrid.dataset.staggerRespectReducedMotion === "true");
+    const parsedStaggerDuration = parseFloat(menuGrid ? menuGrid.dataset.staggerDuration || "" : "");
+    const baseDuration = Number.isFinite(parsedStaggerDuration) && parsedStaggerDuration > 0 ? parsedStaggerDuration : 0.62;
+    const parsedStaggerStep = parseFloat(menuGrid ? menuGrid.dataset.staggerStep || "" : "");
+    const step = Number.isFinite(parsedStaggerStep) && parsedStaggerStep >= 0 ? parsedStaggerStep : 0.085;
+    const parsedStaggerDist = parseFloat(menuGrid ? menuGrid.dataset.staggerDistance || "" : "");
+    const baseDistance = Number.isFinite(parsedStaggerDist) && parsedStaggerDist >= 0 ? parsedStaggerDist : 44;
+    const parsedStaggerY = parseFloat(menuGrid ? menuGrid.dataset.staggerY || "" : "");
+    const baseY = Number.isFinite(parsedStaggerY) ? parsedStaggerY : 22;
+
+    const staggerActive = Boolean(
+      menuGrid && window.gsap && staggerEnabled && !(staggerRespectReduced && prefersReducedMotion)
+    );
+
+    const animateMenuCards = (
+      cards,
+      { stagger = step, duration = baseDuration, distance = baseDistance, y = baseY } = {}
+    ) => {
+      const targets = cards.filter((card) => !card.hidden);
+      if (targets.length === 0 || !window.gsap) return;
+
+      targets.forEach((card) => {
+        card.classList.remove("is-slide-pending");
+        card.classList.add("is-sliding");
+      });
+
+      window.gsap.fromTo(
+        targets,
+        {
+          autoAlpha: 0,
+          x: (i) => (window.innerWidth > 900 ? (i % 2 === 0 ? -distance : distance) : -Math.round(distance * 0.75)),
+          y,
+          scale: 0.96,
+        },
+        {
+          autoAlpha: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+          duration,
+          ease: "power3.out",
+          stagger,
+          overwrite: "auto",
+          clearProps: "transform,opacity,visibility",
+          onComplete: () => {
+            targets.forEach((card) => card.classList.remove("is-sliding"));
+          },
+        }
+      );
+    };
+
+    let menuCardObserver = null;
+
+    if (staggerActive && menuCards.length > 0 && "IntersectionObserver" in window) {
+      menuCards.forEach((card) => card.classList.add("is-slide-pending"));
+
+      menuCardObserver = new IntersectionObserver(
+        (entries, obs) => {
+          const batch = [];
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            obs.unobserve(entry.target);
+            if (!entry.target.hidden) {
+              batch.push(entry.target);
+            }
+          });
+
+          if (batch.length > 0) {
+            batch.sort((a, b) => Number(a.dataset.cardIndex || 0) - Number(b.dataset.cardIndex || 0));
+            animateMenuCards(batch);
+          }
+        },
+        { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+      );
+
+      menuCards.forEach((card) => menuCardObserver.observe(card));
+    }
+
     let activeFilter = "all";
 
-    const applyMenuFilter = () => {
+    const applyMenuFilter = ({ animate = true, fast = false } = {}) => {
       if (menuCards.length === 0) return;
       const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
 
@@ -838,6 +918,7 @@
       }
 
       let visibleCount = 0;
+      const visibleCards = [];
       menuCards.forEach((card) => {
         const categories = (card.dataset.category || "").split(/\s+/);
         const searchableText = [
@@ -853,7 +934,10 @@
         const show = matchesCategory && matchesSearch;
 
         card.hidden = !show;
-        if (show) visibleCount += 1;
+        if (show) {
+          visibleCount += 1;
+          visibleCards.push(card);
+        }
       });
 
       if (statusLine) {
@@ -861,6 +945,20 @@
       }
       if (menuEmpty) {
         menuEmpty.hidden = visibleCount > 0;
+      }
+
+      if (staggerActive && animate && visibleCards.length > 0) {
+        if (menuCardObserver) {
+          visibleCards.forEach((card) => menuCardObserver.unobserve(card));
+        }
+        animateMenuCards(visibleCards, {
+          stagger: fast ? 0.035 : 0.055,
+          duration: fast ? 0.36 : 0.5,
+          distance: fast ? Math.round(baseDistance * 0.55) : baseDistance,
+          y: fast ? 14 : baseY,
+        });
+      } else if (!staggerActive) {
+        visibleCards.forEach((card) => card.classList.remove("is-slide-pending"));
       }
     };
 
@@ -872,39 +970,184 @@
           b.classList.toggle("is-active", selected);
           b.setAttribute("aria-pressed", String(selected));
         });
-        applyMenuFilter();
+        applyMenuFilter({ animate: true, fast: false });
       });
     });
 
     if (searchInput) {
-      searchInput.addEventListener("input", applyMenuFilter);
+      searchInput.addEventListener("input", () => applyMenuFilter({ animate: true, fast: true }));
     }
 
     if (searchClear && searchInput) {
       searchClear.addEventListener("click", () => {
         searchInput.value = "";
-        applyMenuFilter();
+        applyMenuFilter({ animate: true, fast: false });
         searchInput.focus();
       });
     }
 
     /* ----------------------------------------------------------------------
-       5. Specials Accessible Tabs
+       5. Specials Accessible Tabs & GSAP 3D Card Flip
        ---------------------------------------------------------------------- */
     const specialTabs = Array.from(document.querySelectorAll(".specials-tab[role='tab']"));
     const specialPanels = Array.from(document.querySelectorAll(".specials-panel[role='tabpanel']"));
+    const specialsPanelsBox = document.getElementById("specials-panels");
+    const flipCards = Array.from(document.querySelectorAll(".specials-flip-card"));
+
+    const flipEnabled = !specialsPanelsBox || specialsPanelsBox.dataset.flipEnabled !== "false";
+    const flipRespectReduced = Boolean(specialsPanelsBox && specialsPanelsBox.dataset.flipRespectReducedMotion === "true");
+    const parsedTabFlip = parseFloat(specialsPanelsBox ? specialsPanelsBox.dataset.flipTabDuration || "" : "");
+    const tabFlipDuration = Number.isFinite(parsedTabFlip) && parsedTabFlip > 0 ? parsedTabFlip : 0.56;
+    const parsedCardFlip = parseFloat(specialsPanelsBox ? specialsPanelsBox.dataset.flipCardDuration || "" : "");
+    const cardFlipDuration = Number.isFinite(parsedCardFlip) && parsedCardFlip > 0 ? parsedCardFlip : 0.72;
+    const flipOnHover = !specialsPanelsBox || specialsPanelsBox.dataset.flipOnHover !== "false";
+
+    const flipActive = Boolean(
+      specialsPanelsBox && window.gsap && flipEnabled && !(flipRespectReduced && prefersReducedMotion)
+    );
+
+    const setCardFlipped = (card, flipped, { immediate = false } = {}) => {
+      if (!card) return;
+      const inner = card.querySelector(".specials-flip-inner");
+      const panel = card.closest(".specials-panel");
+      const btn = panel ? panel.querySelector(".specials-flip-btn") : null;
+
+      card.classList.toggle("is-flipped", flipped);
+      card.setAttribute("aria-pressed", String(flipped));
+      if (btn) {
+        btn.setAttribute("aria-pressed", String(flipped));
+      }
+
+      if (!inner) return;
+      const targetRot = flipped ? 180 : 0;
+
+      if (window.gsap) {
+        if (immediate || !flipActive) {
+          window.gsap.set(inner, { rotationY: targetRot, force3D: true });
+        } else {
+          window.gsap.to(inner, {
+            rotationY: targetRot,
+            duration: cardFlipDuration,
+            ease: "power3.inOut",
+            overwrite: "auto",
+            force3D: true,
+          });
+        }
+      } else {
+        inner.style.transform = `rotateY(${targetRot}deg)`;
+      }
+    };
+
+    const resetAllFlipCards = () => {
+      flipCards.forEach((card) => {
+        card.dataset.flipLocked = "false";
+        setCardFlipped(card, false, { immediate: true });
+      });
+    };
+
+    flipCards.forEach((card) => {
+      card.dataset.flipLocked = "false";
+      const panel = card.closest(".specials-panel");
+      const flipBtn = panel ? panel.querySelector(".specials-flip-btn") : null;
+
+      const toggleCardFlip = () => {
+        const nextFlipped = !card.classList.contains("is-flipped");
+        card.dataset.flipLocked = String(nextFlipped);
+        setCardFlipped(card, nextFlipped);
+      };
+
+      card.addEventListener("click", (event) => {
+        if (event.target.closest("a")) return;
+        toggleCardFlip();
+      });
+
+      card.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggleCardFlip();
+        }
+      });
+
+      if (flipBtn) {
+        flipBtn.addEventListener("click", toggleCardFlip);
+      }
+
+      if (flipActive && flipOnHover) {
+        card.addEventListener("pointerenter", (event) => {
+          if (event.pointerType === "mouse") {
+            setCardFlipped(card, true);
+          }
+        });
+        card.addEventListener("pointerleave", (event) => {
+          if (event.pointerType === "mouse" && card.dataset.flipLocked !== "true") {
+            setCardFlipped(card, false);
+          }
+        });
+      }
+    });
+
+    let currentSpecialIndex = 0;
+    let panelFlipTl = null;
 
     const activateSpecialTab = (tab) => {
       const targetId = tab.getAttribute("aria-controls");
+      const nextIndex = specialTabs.indexOf(tab);
+
       specialTabs.forEach((t) => {
         const isTarget = t === tab;
         t.classList.toggle("is-active", isTarget);
         t.setAttribute("aria-selected", String(isTarget));
         t.setAttribute("tabindex", isTarget ? "0" : "-1");
       });
-      specialPanels.forEach((panel) => {
-        panel.hidden = panel.id !== targetId;
-      });
+
+      if (nextIndex === -1 || nextIndex === currentSpecialIndex) {
+        specialPanels.forEach((panel) => {
+          panel.hidden = panel.id !== targetId;
+        });
+        return;
+      }
+
+      const dir = nextIndex > currentSpecialIndex ? 1 : -1;
+      currentSpecialIndex = nextIndex;
+
+      if (flipActive) {
+        if (panelFlipTl) {
+          panelFlipTl.kill();
+        }
+        panelFlipTl = window.gsap.timeline();
+        panelFlipTl
+          .to(specialsPanelsBox, {
+            rotationY: dir * 90,
+            scale: 0.96,
+            opacity: 0.45,
+            duration: tabFlipDuration * 0.46,
+            ease: "power2.in",
+            transformPerspective: 1400,
+            force3D: true,
+          })
+          .add(() => {
+            resetAllFlipCards();
+            specialPanels.forEach((panel) => {
+              panel.hidden = panel.id !== targetId;
+            });
+            window.gsap.set(specialsPanelsBox, { rotationY: -dir * 90 });
+          })
+          .to(specialsPanelsBox, {
+            rotationY: 0,
+            scale: 1,
+            opacity: 1,
+            duration: tabFlipDuration * 0.54,
+            ease: "power3.out",
+            transformPerspective: 1400,
+            force3D: true,
+            clearProps: "transform,opacity",
+          });
+      } else {
+        resetAllFlipCards();
+        specialPanels.forEach((panel) => {
+          panel.hidden = panel.id !== targetId;
+        });
+      }
     };
 
     specialTabs.forEach((tab, index) => {
@@ -930,6 +1173,116 @@
         }
       });
     });
+
+    /* ----------------------------------------------------------------------
+       5B. Takeaway GSAP Gravity Card Drop
+       ---------------------------------------------------------------------- */
+    const deliveryGrid = document.getElementById("delivery-grid");
+    const gravityCards = Array.from(document.querySelectorAll("#delivery-grid .js-gravity-card"));
+
+    if (deliveryGrid && gravityCards.length > 0 && window.gsap) {
+      const dropEnabled = deliveryGrid.dataset.dropEnabled !== "false";
+      const dropRespectReduced = deliveryGrid.dataset.dropRespectReducedMotion === "true";
+      const parsedHeight = parseFloat(deliveryGrid.dataset.dropHeight || "");
+      const dropHeight = Number.isFinite(parsedHeight) && parsedHeight > 0 ? parsedHeight : 190;
+      const parsedDuration = parseFloat(deliveryGrid.dataset.dropDuration || "");
+      const dropDuration = Number.isFinite(parsedDuration) && parsedDuration > 0 ? parsedDuration : 1.05;
+      const parsedStagger = parseFloat(deliveryGrid.dataset.dropStagger || "");
+      const dropStagger = Number.isFinite(parsedStagger) && parsedStagger >= 0 ? parsedStagger : 0.14;
+      const parsedTilt = parseFloat(deliveryGrid.dataset.dropMaxTilt || "");
+      const maxTilt = Number.isFinite(parsedTilt) && parsedTilt >= 0 ? parsedTilt : 7;
+
+      const gravityActive = Boolean(dropEnabled && !(dropRespectReduced && prefersReducedMotion));
+
+      if (gravityActive) {
+        const tilts = [-maxTilt, maxTilt * 0.8, -maxTilt * 0.7, maxTilt * 0.9];
+
+        const runGravityDrop = () => {
+          gravityCards.forEach((c) => {
+            c.classList.remove("is-drop-pending");
+            c.classList.add("is-dropping");
+          });
+          window.gsap.killTweensOf(gravityCards);
+
+          window.gsap.set(gravityCards, {
+            autoAlpha: 0,
+            y: (i) => -(dropHeight + (i % 2) * 35),
+            rotation: (i) => tilts[i % tilts.length],
+            scale: 0.92,
+            transformOrigin: "50% 80%",
+            force3D: true,
+          });
+
+          const dropTl = window.gsap.timeline({
+            onComplete: () => {
+              gravityCards.forEach((c) => c.classList.remove("is-dropping"));
+              window.gsap.set(gravityCards, { clearProps: "transform,opacity,visibility,transformOrigin" });
+            },
+          });
+
+          dropTl
+            .to(gravityCards, { autoAlpha: 1, duration: 0.22, stagger: dropStagger, ease: "power1.out" }, 0)
+            .to(gravityCards, { y: 0, duration: dropDuration, stagger: dropStagger, ease: "bounce.out" }, 0)
+            .to(
+              gravityCards,
+              {
+                rotation: 0,
+                scale: 1,
+                duration: dropDuration * 0.92,
+                stagger: dropStagger,
+                ease: "elastic.out(1, 0.55)",
+              },
+              0.12
+            );
+        };
+
+        if ("IntersectionObserver" in window) {
+          gravityCards.forEach((c) => c.classList.add("is-drop-pending"));
+
+          const dropObserver = new IntersectionObserver(
+            (entries, obs) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  obs.unobserve(deliveryGrid);
+                  runGravityDrop();
+                }
+              });
+            },
+            { threshold: 0.15 }
+          );
+          dropObserver.observe(deliveryGrid);
+        } else {
+          runGravityDrop();
+        }
+
+        gravityCards.forEach((card, idx) => {
+          card.addEventListener("click", (event) => {
+            if (event.target.closest("a")) return;
+            card.classList.add("is-dropping");
+            window.gsap.killTweensOf(card);
+
+            const hopTl = window.gsap.timeline({
+              onComplete: () => {
+                card.classList.remove("is-dropping");
+                window.gsap.set(card, { clearProps: "transform,transformOrigin" });
+              },
+            });
+
+            hopTl
+              .to(card, {
+                y: -34,
+                rotation: idx % 2 === 0 ? -3.5 : 3.5,
+                scale: 1.02,
+                duration: 0.16,
+                ease: "power2.out",
+                force3D: true,
+              })
+              .to(card, { y: 0, duration: 0.68, ease: "bounce.out", force3D: true })
+              .to(card, { rotation: 0, scale: 1, duration: 0.55, ease: "elastic.out(1, 0.5)", force3D: true }, 0.18);
+          });
+        });
+      }
+    }
 
     /* ----------------------------------------------------------------------
        6. GSAP 3D Coverflow Gallery Carousel & Lightbox Modal
