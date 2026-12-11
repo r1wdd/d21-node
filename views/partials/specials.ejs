@@ -16,6 +16,7 @@
           </div>
 
           <% const flipCfg = (site.ui && site.ui.specialsCardFlip) || {}; %>
+          <% const twCfg = (site.ui && site.ui.specialsTypewriter) || {}; %>
           <div class="specials-stage">
             <div
               class="specials-panels"
@@ -25,14 +26,20 @@
               data-flip-tab-duration="<%= flipCfg.tabFlipDuration ?? 0.56 %>"
               data-flip-card-duration="<%= flipCfg.cardFlipDuration ?? 0.72 %>"
               data-flip-on-hover="<%= flipCfg.flipOnHover !== false ? 'true' : 'false' %>"
+              data-typewriter-enabled="<%= twCfg.enabled !== false ? 'true' : 'false' %>"
+              data-typewriter-respect-reduced-motion="<%= twCfg.respectReducedMotion ? 'true' : 'false' %>"
+              data-typewriter-lead-speed="<%= twCfg.leadSpeed ?? 68 %>"
+              data-typewriter-body-speed="<%= twCfg.bodySpeed ?? 90 %>"
+              data-typewriter-pause="<%= twCfg.pauseBetween ?? 0.16 %>"
+              data-typewriter-caret-fade="<%= twCfg.caretFadeDelay ?? 0.65 %>"
             >
               <% specials.forEach(function (item, index) { %>
               <div class="specials-panel" role="tabpanel" id="<%= item.panelId %>" aria-labelledby="<%= item.tabId %>"<%- index === 0 ? '' : ' hidden' %>>
                 <div>
                   <span class="specials-kicker"><%= item.kicker %></span>
                   <h3 class="specials-title"><%= item.title %></h3>
-                  <p class="specials-lead"><%= item.lead %></p>
-                  <p class="specials-body"><%= item.body %></p>
+                  <p class="specials-lead js-typewriter-paragraph" data-typewriter-role="lead"><%= item.lead %></p>
+                  <p class="specials-body js-typewriter-paragraph" data-typewriter-role="body"><%= item.body %></p>
                   <div class="specials-panel-actions">
                     <a href="<%= item.cta.href %>" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm btn-shimmer"><%= item.cta.label %></a>
                     <button type="button" class="btn btn-outline btn-sm btn-shimmer specials-flip-btn" aria-pressed="false">Balik 3D &#8635;</button>

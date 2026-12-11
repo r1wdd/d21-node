@@ -1036,6 +1036,194 @@
       specialsPanelsBox && window.gsap && flipEnabled && !(flipRespectReduced && prefersReducedMotion)
     );
 
+    const twEnabled = !specialsPanelsBox || specialsPanelsBox.dataset.typewriterEnabled !== "false";
+    const twRespectReduced = Boolean(
+      specialsPanelsBox && specialsPanelsBox.dataset.typewriterRespectReducedMotion === "true"
+    );
+    const parsedLeadSpeed = parseFloat(specialsPanelsBox ? specialsPanelsBox.dataset.typewriterLeadSpeed || "" : "");
+    const leadSpeed = Number.isFinite(parsedLeadSpeed) && parsedLeadSpeed > 0 ? parsedLeadSpeed : 68;
+    const parsedBodySpeed = parseFloat(specialsPanelsBox ? specialsPanelsBox.dataset.typewriterBodySpeed || "" : "");
+    const bodySpeed = Number.isFinite(parsedBodySpeed) && parsedBodySpeed > 0 ? parsedBodySpeed : 90;
+    const parsedTwPause = parseFloat(specialsPanelsBox ? specialsPanelsBox.dataset.typewriterPause || "" : "");
+    const twPause = Number.isFinite(parsedTwPause) && parsedTwPause >= 0 ? parsedTwPause : 0.16;
+    const parsedTwCaretFade = parseFloat(specialsPanelsBox ? specialsPanelsBox.dataset.typewriterCaretFade || "" : "");
+    const twCaretFade = Number.isFinite(parsedTwCaretFade) && parsedTwCaretFade >= 0 ? parsedTwCaretFade : 0.65;
+
+    const twActive = Boolean(
+      specialsPanelsBox && window.gsap && twEnabled && !(twRespectReduced && prefersReducedMotion)
+    );
+
+    let specialsTypewriterTl = null;
+    let specialsHasTypedOnce = false;
+    let specialsTypewriterObserver = null;
+
+    const getTypewriterTargets = (panel) =>
+      panel ? Array.from(panel.querySelectorAll(".js-typewriter-paragraph")) : [];
+
+    const prepareTypewriterParagraph = (el) => {
+      if (!el) return null;
+      if (el.dataset.twPrepared === "1") {
+        return {
+          el,
+          fullText: el.dataset.twText || "",
+          textSpan: el.querySelector(".tw-text"),
+        };
+      }
+
+      const fullText = (el.textContent || "").trim();
+      el.dataset.twPrepared = "1";
+      el.dataset.twText = fullText;
+      el.setAttribute("aria-label", fullText);
+      el.textContent = "";
+
+      const sizer = document.createElement("span");
+      sizer.className = "tw-sizer";
+      sizer.setAttribute("aria-hidden", "true");
+      sizer.textContent = fullText;
+
+      const output = document.createElement("span");
+      output.className = "tw-output";
+
+      const textSpan = document.createElement("span");
+      textSpan.className = "tw-text";
+      textSpan.textContent = fullText;
+
+      const caret = document.createElement("span");
+      caret.className = "tw-caret";
+      caret.setAttribute("aria-hidden", "true");
+
+      output.appendChild(textSpan);
+      output.appendChild(caret);
+      el.appendChild(sizer);
+      el.appendChild(output);
+      el.classList.add("is-typewriter");
+
+      el.addEventListener("click", () => {
+        const panel = el.closest(".specials-panel");
+        if (panel && specialsTypewriterTl && specialsTypewriterTl.isActive()) {
+          finishPanelTypewriter(panel);
+        }
+      });
+
+      return { el, fullText, textSpan };
+    };
+
+    const resetPanelTypewriter = (panel) => {
+      getTypewriterTargets(panel).forEach((el) => {
+        const info = prepareTypewriterParagraph(el);
+        if (!info || !info.textSpan) return;
+        info.textSpan.textContent = "";
+        el.classList.remove("is-typing");
+      });
+    };
+
+    const finishPanelTypewriter = (panel) => {
+      if (specialsTypewriterTl) {
+        specialsTypewriterTl.kill();
+        specialsTypewriterTl = null;
+      }
+      getTypewriterTargets(panel).forEach((el) => {
+        const info = prepareTypewriterParagraph(el);
+        if (!info || !info.textSpan) return;
+        info.textSpan.textContent = info.fullText;
+        el.classList.remove("is-typing");
+      });
+    };
+
+    const playPanelTypewriter = (panel) => {
+      if (!panel) return;
+      if (!twActive) {
+        finishPanelTypewriter(panel);
+        return;
+      }
+
+      if (specialsTypewriterTl) {
+        specialsTypewriterTl.kill();
+        specialsTypewriterTl = null;
+      }
+
+      const leadEl = panel.querySelector('.js-typewriter-paragraph[data-typewriter-role="lead"]');
+      const bodyEl = panel.querySelector('.js-typewriter-paragraph[data-typewriter-role="body"]');
+      const leadInfo = leadEl ? prepareTypewriterParagraph(leadEl) : null;
+      const bodyInfo = bodyEl ? prepareTypewriterParagraph(bodyEl) : null;
+
+      resetPanelTypewriter(panel);
+
+      const tl = window.gsap.timeline({
+        onComplete: () => {
+          if (leadEl) leadEl.classList.remove("is-typing");
+          if (bodyEl) bodyEl.classList.remove("is-typing");
+          specialsTypewriterTl = null;
+        },
+      });
+      specialsTypewriterTl = tl;
+
+      const appendParagraph = (info, speed, minDuration) => {
+        if (!info || !info.textSpan || !info.fullText) return;
+        const total = info.fullText.length;
+        const duration = Math.max(minDuration, total / speed);
+        const state = { chars: 0 };
+        let lastCount = -1;
+
+        tl.to(state, {
+          chars: total,
+          duration,
+          ease: "none",
+          onStart: () => {
+            if (leadEl && leadEl !== info.el) leadEl.classList.remove("is-typing");
+            if (bodyEl && bodyEl !== info.el) bodyEl.classList.remove("is-typing");
+            info.el.classList.add("is-typing");
+          },
+          onUpdate: () => {
+            const count = Math.floor(state.chars);
+            if (count !== lastCount) {
+              lastCount = count;
+              info.textSpan.textContent = info.fullText.slice(0, count);
+            }
+          },
+          onComplete: () => {
+            info.textSpan.textContent = info.fullText;
+          },
+        });
+      };
+
+      appendParagraph(leadInfo, leadSpeed, 0.35);
+      if (leadInfo && bodyInfo && twPause > 0) {
+        tl.to({}, { duration: twPause });
+      }
+      appendParagraph(bodyInfo, bodySpeed, 0.45);
+      if (twCaretFade > 0) {
+        tl.to({}, { duration: twCaretFade });
+      }
+    };
+
+    if (twActive && specialPanels.length > 0) {
+      specialPanels.forEach((panel) => {
+        getTypewriterTargets(panel).forEach((el) => prepareTypewriterParagraph(el));
+      });
+      resetPanelTypewriter(specialPanels[0]);
+
+      if ("IntersectionObserver" in window) {
+        specialsTypewriterObserver = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              obs.unobserve(specialsPanelsBox);
+              if (!specialsHasTypedOnce) {
+                specialsHasTypedOnce = true;
+                playPanelTypewriter(specialPanels[currentSpecialIndex] || specialPanels[0]);
+              }
+            });
+          },
+          { threshold: 0.15 }
+        );
+        specialsTypewriterObserver.observe(specialsPanelsBox);
+      } else {
+        specialsHasTypedOnce = true;
+        playPanelTypewriter(specialPanels[0]);
+      }
+    }
+
     const setCardFlipped = (card, flipped, { immediate = false } = {}) => {
       if (!card) return;
       const inner = card.querySelector(".specials-flip-inner");
@@ -1139,6 +1327,17 @@
 
       const dir = nextIndex > currentSpecialIndex ? 1 : -1;
       currentSpecialIndex = nextIndex;
+      const nextPanel = specialPanels.find((panel) => panel.id === targetId) || null;
+
+      specialsHasTypedOnce = true;
+      if (specialsTypewriterObserver) {
+        specialsTypewriterObserver.disconnect();
+        specialsTypewriterObserver = null;
+      }
+      if (specialsTypewriterTl) {
+        specialsTypewriterTl.kill();
+        specialsTypewriterTl = null;
+      }
 
       if (flipActive) {
         if (panelFlipTl) {
@@ -1160,6 +1359,9 @@
             specialPanels.forEach((panel) => {
               panel.hidden = panel.id !== targetId;
             });
+            if (twActive && nextPanel) {
+              resetPanelTypewriter(nextPanel);
+            }
             window.gsap.set(specialsPanelsBox, { rotationY: -dir * 90 });
           })
           .to(specialsPanelsBox, {
@@ -1171,12 +1373,20 @@
             transformPerspective: 1400,
             force3D: true,
             clearProps: "transform,opacity",
+            onComplete: () => {
+              if (twActive && nextPanel) {
+                playPanelTypewriter(nextPanel);
+              }
+            },
           });
       } else {
         resetAllFlipCards();
         specialPanels.forEach((panel) => {
           panel.hidden = panel.id !== targetId;
         });
+        if (twActive && nextPanel) {
+          playPanelTypewriter(nextPanel);
+        }
       }
     };
 
