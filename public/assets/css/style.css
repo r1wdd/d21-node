@@ -2798,4 +2798,5 @@ body.lightbox-open .story-morph-stage {
 .section-header.is-story-pending {
   opacity: 1;
   transform: none;
+  transition: none;
 }

@@ -1871,7 +1871,11 @@
             return;
           }
 
-          gsap.killTweensOf(el);
+          if (el._matrixFallbackTween) {
+            el._matrixFallbackTween.kill();
+            el._matrixFallbackTween = null;
+          }
+          gsap.killTweensOf(el, "scrambleText");
           el.classList.add("is-matrix-decoding");
 
           if (window.ScrambleTextPlugin) {
@@ -1897,7 +1901,7 @@
 
           const state = { p: 0 };
           const charPool = Array.from(matrixChars);
-          gsap.to(state, {
+          el._matrixFallbackTween = gsap.to(state, {
             p: 1,
             duration,
             ease: "none",
@@ -1914,6 +1918,7 @@
               el.textContent = out;
             },
             onComplete: () => {
+              el._matrixFallbackTween = null;
               el.classList.remove("is-matrix-decoding");
               el.textContent = targetText;
             },
