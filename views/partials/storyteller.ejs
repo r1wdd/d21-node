@@ -5,13 +5,8 @@
   const storytellerParallax = Number(storyteller.parallaxDepth ?? 14);
   const drawCfg = storyteller.drawings || {};
   const morphCfg = storyteller.morph || {};
-  const matrixCfg = storyteller.matrixDecode || {};
   const drawEnabled = drawCfg.enabled !== false;
   const morphEnabled = morphCfg.enabled !== false;
-  const matrixEnabled = matrixCfg.enabled !== false;
-  const matrixChars = matrixCfg.chars || "01◈◇◆▓▒░<>/\\アイウエオ";
-  const matrixDuration = Number(matrixCfg.duration ?? 0.9);
-  const matrixHeaderDuration = Number(matrixCfg.headerDuration ?? 1.1);
   const totalMenuCount = Array.isArray(menuItems) ? menuItems.length : 0;
   const totalSpecialsCount = Array.isArray(specials) ? specials.length : 0;
   const totalGalleryCount = Array.isArray(gallery) ? gallery.length : 0;
@@ -89,10 +84,6 @@
   data-story-parallax-depth="<%= storytellerParallax %>"
   data-story-draw-enabled="<%= drawEnabled ? 'true' : 'false' %>"
   data-story-morph-enabled="<%= morphEnabled ? 'true' : 'false' %>"
-  data-story-matrix-enabled="<%= matrixEnabled ? 'true' : 'false' %>"
-  data-story-matrix-chars="<%= matrixChars %>"
-  data-story-matrix-duration="<%= matrixDuration %>"
-  data-story-matrix-header-duration="<%= matrixHeaderDuration %>"
 >
   <span id="story-progress-fill" class="story-progress-fill"></span>
 </div>

@@ -205,6 +205,39 @@ p {
   margin-bottom: 0.75rem;
 }
 
+.section-eyebrow.is-magnetic-target {
+  will-change: transform;
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+
+.section-title.is-magnetic-target {
+  width: fit-content;
+  max-width: 100%;
+  will-change: transform;
+  transition: text-shadow 0.25s ease;
+}
+
+.section-header.text-center .section-title.is-magnetic-target {
+  margin-inline: auto;
+}
+
+.section-eyebrow.is-magnetic-active {
+  color: var(--gold-light);
+  text-shadow: 0 0 16px rgba(212, 168, 83, 0.45);
+}
+
+.section-title.is-magnetic-active {
+  text-shadow: 0 0 26px rgba(212, 168, 83, 0.34);
+}
+
+.is-magnetic-control {
+  will-change: transform;
+}
+
+.is-magnetic-pulling {
+  transition-property: background-color, border-color, color, box-shadow, opacity !important;
+}
+
 .section-subtitle {
   color: var(--text-secondary);
   font-size: 1.02rem;
@@ -2495,7 +2528,7 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
 
 /* ==========================================================================
    GSAP Full Narrative Scroll Storyteller
-   (Drawings Draw, Shapes Morph & Matrix Decode)
+   (Drawings Draw & Shapes Morph)
    ========================================================================== */
 .story-progress {
   position: fixed;
@@ -2835,20 +2868,6 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
 
 .story-pill:hover .story-pill-arrow {
   transform: translateY(2px);
-}
-
-.is-matrix-decoding {
-  will-change: contents;
-}
-
-.matrix-char-glyph {
-  color: var(--gold-light);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  text-shadow: 0 0 10px rgba(212, 168, 83, 0.55);
-}
-
-.matrix-char-resolved {
-  color: inherit;
 }
 
 body.drawer-open .story-rail,

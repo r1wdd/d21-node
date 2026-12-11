@@ -1,4 +1,15 @@
-  <main id="main">
+<% const magCfg = (site.ui && site.ui.magneticPull) || {}; %>
+  <main
+    id="main"
+    data-magnetic-enabled="<%= magCfg.enabled !== false ? 'true' : 'false' %>"
+    data-magnetic-respect-reduced-motion="<%= magCfg.respectReducedMotion ? 'true' : 'false' %>"
+    data-magnetic-header-strength="<%= magCfg.headerStrength ?? 0.36 %>"
+    data-magnetic-header-max-offset="<%= magCfg.headerMaxOffset ?? 18 %>"
+    data-magnetic-header-radius="<%= magCfg.headerRadius ?? 190 %>"
+    data-magnetic-header-max-rotation="<%= magCfg.headerMaxRotation ?? 1.8 %>"
+    data-magnetic-control-strength="<%= magCfg.controlStrength ?? 0.28 %>"
+    data-magnetic-control-max-offset="<%= magCfg.controlMaxOffset ?? 10 %>"
+  >
     <!-- Hero Section -->
     <section id="hero" class="hero">
       <div class="hero-bg" aria-hidden="true">

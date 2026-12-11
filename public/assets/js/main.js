@@ -2008,7 +2008,7 @@
 
     /* ----------------------------------------------------------------------
        8. GSAP Full Narrative Scroll Storyteller
-          (Drawings Draw + Shapes Morph + Matrix Decode)
+          (Drawings Draw + Shapes Morph)
        ---------------------------------------------------------------------- */
     if (storyProgressEl) {
       const STORY_SHAPES = {
@@ -2064,25 +2064,9 @@
 
       if (storyEnabled && chapters.length) {
         const gsap = window.gsap;
-        if (window.ScrambleTextPlugin) {
-          gsap.registerPlugin(window.ScrambleTextPlugin);
-        }
 
         const drawEnabled = storyProgressEl.dataset.storyDrawEnabled !== "false";
         const morphEnabled = storyProgressEl.dataset.storyMorphEnabled !== "false";
-        const matrixEnabled = storyProgressEl.dataset.storyMatrixEnabled !== "false";
-        const matrixChars =
-          storyProgressEl.dataset.storyMatrixChars || "01◈◇◆▓▒░<>/\\アイウエオ";
-        const matrixDurationRaw = Number(storyProgressEl.dataset.storyMatrixDuration);
-        const matrixDuration =
-          Number.isFinite(matrixDurationRaw) && matrixDurationRaw > 0 ? matrixDurationRaw : 0.9;
-        const matrixHeaderDurationRaw = Number(
-          storyProgressEl.dataset.storyMatrixHeaderDuration
-        );
-        const matrixHeaderDuration =
-          Number.isFinite(matrixHeaderDurationRaw) && matrixHeaderDurationRaw > 0
-            ? matrixHeaderDurationRaw
-            : 1.1;
 
         const rawDepth = Number(storyProgressEl.dataset.storyParallaxDepth);
         const parallaxDepth = Number.isFinite(rawDepth)
@@ -2152,68 +2136,6 @@
           ? gsap.quickTo(storyMorphPath, "scale", { duration: 0.35, ease: "power2.out" })
           : null;
 
-        const matrixDecodeText = (el, targetText, { duration = matrixDuration } = {}) => {
-          if (!el || typeof targetText !== "string") return;
-          el.setAttribute("aria-label", targetText);
-          if (!matrixEnabled || !targetText.length) {
-            el.textContent = targetText;
-            return;
-          }
-
-          if (el._matrixFallbackTween) {
-            el._matrixFallbackTween.kill();
-            el._matrixFallbackTween = null;
-          }
-          gsap.killTweensOf(el, "scrambleText");
-          el.classList.add("is-matrix-decoding");
-
-          if (window.ScrambleTextPlugin) {
-            gsap.to(el, {
-              duration,
-              ease: "none",
-              overwrite: "auto",
-              scrambleText: {
-                text: targetText,
-                chars: matrixChars,
-                revealDelay: 0.08,
-                speed: 0.55,
-                newClass: "matrix-char-resolved",
-                oldClass: "matrix-char-glyph",
-              },
-              onComplete: () => {
-                el.classList.remove("is-matrix-decoding");
-                el.textContent = targetText;
-              },
-            });
-            return;
-          }
-
-          const state = { p: 0 };
-          const charPool = Array.from(matrixChars);
-          el._matrixFallbackTween = gsap.to(state, {
-            p: 1,
-            duration,
-            ease: "none",
-            onUpdate: () => {
-              const revealedCount = Math.floor(state.p * targetText.length);
-              let out = targetText.slice(0, revealedCount);
-              for (let i = revealedCount; i < targetText.length; i += 1) {
-                const ch = targetText[i];
-                out +=
-                  ch === " "
-                    ? " "
-                    : charPool[(i + Math.floor(state.p * 29)) % charPool.length] || "#";
-              }
-              el.textContent = out;
-            },
-            onComplete: () => {
-              el._matrixFallbackTween = null;
-              el.classList.remove("is-matrix-decoding");
-              el.textContent = targetText;
-            },
-          });
-        };
-
         let activeChapterIdx = -1;
 
         const setActiveChapter = (idx, animate = true) => {
@@ -2252,45 +2174,26 @@
           const isDesktopView = window.innerWidth >= 1320;
           const isCompactPill = window.innerWidth <= 600;
 
+          if (storyMorphCode && current.code) storyMorphCode.textContent = current.code;
+          if (storyPillCode && current.code) storyPillCode.textContent = current.code;
+          if (storyPillTitle) storyPillTitle.textContent = current.title;
+          if (storyPillCaption) storyPillCaption.textContent = current.caption;
+
           if (animate) {
             if (isDesktopView && storyMorphCode && current.code) {
-              matrixDecodeText(storyMorphCode, current.code, {
-                duration: matrixDuration * 0.82,
-              });
-            } else if (storyMorphCode && current.code) {
-              storyMorphCode.textContent = current.code;
-            }
-            if (!isCompactPill && storyPillCode && current.code) {
-              matrixDecodeText(storyPillCode, current.code, {
-                duration: matrixDuration * 0.82,
-              });
-            } else if (storyPillCode && current.code) {
-              storyPillCode.textContent = current.code;
-            }
-            if (storyPillTitle) {
-              matrixDecodeText(storyPillTitle, current.title, {
-                duration: matrixDuration * 0.9,
-              });
-            }
-            if (!isCompactPill && storyPillCaption) {
-              matrixDecodeText(storyPillCaption, current.caption, {
-                duration: matrixDuration,
-              });
-            } else if (storyPillCaption) {
-              storyPillCaption.textContent = current.caption;
+              gsap.fromTo(
+                storyMorphCode,
+                { opacity: 0.35 },
+                { opacity: 1, duration: 0.3, ease: "power2.out", overwrite: "auto" }
+              );
             }
             if (!isCompactPill && storyPillBody) {
               gsap.fromTo(
                 storyPillBody,
-                { y: 6, opacity: 0.45 },
+                { y: 6, opacity: 0.35 },
                 { y: 0, opacity: 1, duration: 0.32, ease: "power2.out", overwrite: "auto" }
               );
             }
-          } else {
-            if (storyMorphCode && current.code) storyMorphCode.textContent = current.code;
-            if (storyPillCode && current.code) storyPillCode.textContent = current.code;
-            if (storyPillTitle) storyPillTitle.textContent = current.title;
-            if (storyPillCaption) storyPillCaption.textContent = current.caption;
           }
         };
 
@@ -2307,6 +2210,7 @@
           const children = Array.from(header.children);
           if (!children.length || !("IntersectionObserver" in window)) {
             header.classList.add("is-visible");
+            header.dataset.storyRevealed = "1";
             return;
           }
           gsap.set(children, { y: 24, opacity: 0 });
@@ -2329,22 +2233,12 @@
                     ease: "power3.out",
                     overwrite: "auto",
                     clearProps: "transform,opacity",
+                    onComplete: () => {
+                      header.dataset.storyRevealed = "1";
+                    },
                   });
-                }
-
-                const eyebrow = header.querySelector(".section-eyebrow");
-                const title = header.querySelector(".section-title");
-                if (eyebrow && eyebrow.dataset.matrixDecoded !== "1") {
-                  eyebrow.dataset.matrixDecoded = "1";
-                  matrixDecodeText(eyebrow, (eyebrow.textContent || "").trim(), {
-                    duration: matrixHeaderDuration * 0.8,
-                  });
-                }
-                if (title && title.dataset.matrixDecoded !== "1") {
-                  title.dataset.matrixDecoded = "1";
-                  matrixDecodeText(title, (title.textContent || "").trim(), {
-                    duration: matrixHeaderDuration,
-                  });
+                } else {
+                  header.dataset.storyRevealed = "1";
                 }
 
                 obs.unobserve(header);
@@ -2517,9 +2411,255 @@
 
         updateStory();
       } else {
-        document
-          .querySelectorAll(".section-header")
-          .forEach((header) => header.classList.add("is-visible"));
+        document.querySelectorAll(".section-header").forEach((header) => {
+          header.classList.add("is-visible");
+          header.dataset.storyRevealed = "1";
+        });
+      }
+    }
+
+    /* ----------------------------------------------------------------------
+       9. GSAP Magnetic Pull (Headers & Interactive Controls)
+       ---------------------------------------------------------------------- */
+    const mainEl = document.getElementById("main");
+    if (mainEl && window.gsap) {
+      const magEnabled = mainEl.dataset.magneticEnabled !== "false";
+      const magRespectReduced = mainEl.dataset.magneticRespectReducedMotion === "true";
+      const parsedHeaderStrength = parseFloat(mainEl.dataset.magneticHeaderStrength || "");
+      const headerStrength =
+        Number.isFinite(parsedHeaderStrength) && parsedHeaderStrength > 0
+          ? parsedHeaderStrength
+          : 0.36;
+      const parsedHeaderMax = parseFloat(mainEl.dataset.magneticHeaderMaxOffset || "");
+      const headerMaxOffset =
+        Number.isFinite(parsedHeaderMax) && parsedHeaderMax > 0 ? parsedHeaderMax : 18;
+      const parsedHeaderRadius = parseFloat(mainEl.dataset.magneticHeaderRadius || "");
+      const headerRadius =
+        Number.isFinite(parsedHeaderRadius) && parsedHeaderRadius > 0 ? parsedHeaderRadius : 190;
+      const parsedHeaderRot = parseFloat(mainEl.dataset.magneticHeaderMaxRotation || "");
+      const headerMaxRot =
+        Number.isFinite(parsedHeaderRot) && parsedHeaderRot >= 0 ? parsedHeaderRot : 1.8;
+      const parsedControlStrength = parseFloat(mainEl.dataset.magneticControlStrength || "");
+      const controlStrength =
+        Number.isFinite(parsedControlStrength) && parsedControlStrength > 0
+          ? parsedControlStrength
+          : 0.28;
+      const parsedControlMax = parseFloat(mainEl.dataset.magneticControlMaxOffset || "");
+      const controlMaxOffset =
+        Number.isFinite(parsedControlMax) && parsedControlMax > 0 ? parsedControlMax : 10;
+
+      const magneticActive = Boolean(
+        magEnabled && !(magRespectReduced && prefersReducedMotion)
+      );
+
+      if (magneticActive) {
+        const gsap = window.gsap;
+        const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+
+        // A. Section Headers (.section-eyebrow & .section-title)
+        const releaseHeaderTarget = (state) => {
+          if (!state || !state.pulled) return;
+          state.pulled = false;
+          state.x = 0;
+          state.y = 0;
+          state.el.classList.remove("is-magnetic-active");
+          gsap.to(state.el, {
+            x: 0,
+            y: 0,
+            rotation: 0,
+            duration: 0.78,
+            ease: "elastic.out(1, 0.42)",
+            overwrite: "auto",
+            force3D: true,
+          });
+        };
+
+        const headerTargetGroups = [];
+
+        document.querySelectorAll(".section-header").forEach((header) => {
+          const eyebrow = header.querySelector(".section-eyebrow");
+          const title = header.querySelector(".section-title");
+          const targets = [];
+
+          if (eyebrow) {
+            eyebrow.classList.add("is-magnetic-target");
+            targets.push({ el: eyebrow, weight: 1.15, radiusMul: 0.85, x: 0, y: 0, pulled: false });
+          }
+          if (title) {
+            title.classList.add("is-magnetic-target");
+            targets.push({ el: title, weight: 1, radiusMul: 1, x: 0, y: 0, pulled: false });
+          }
+          if (!targets.length) return;
+
+          headerTargetGroups.push(targets);
+          const pointerHost = header.closest("section") || header;
+
+          pointerHost.addEventListener(
+            "pointermove",
+            (event) => {
+              if (event.pointerType === "touch") return;
+              if (
+                header.classList.contains("is-story-pending") &&
+                header.dataset.storyRevealed !== "1"
+              ) {
+                return;
+              }
+
+              targets.forEach((state) => {
+                const rect = state.el.getBoundingClientRect();
+                const centerX = rect.left + rect.width * 0.5 - state.x;
+                const centerY = rect.top + rect.height * 0.5 - state.y;
+                const dx = event.clientX - centerX;
+                const dy = event.clientY - centerY;
+                const dist = Math.hypot(dx, dy);
+                const targetRadius = headerRadius * state.radiusMul;
+
+                if (dist < targetRadius) {
+                  const falloff = 1 - dist / targetRadius;
+                  const targetMax = headerMaxOffset * state.weight;
+                  const tx = clamp(
+                    dx * headerStrength * state.weight * (0.45 + 0.55 * falloff),
+                    -targetMax,
+                    targetMax
+                  );
+                  const ty = clamp(
+                    dy * headerStrength * state.weight * 0.72 * (0.45 + 0.55 * falloff),
+                    -targetMax * 0.72,
+                    targetMax * 0.72
+                  );
+                  const rot = (tx / Math.max(1, targetMax)) * headerMaxRot;
+
+                  state.x = tx;
+                  state.y = ty;
+                  state.pulled = true;
+                  state.el.classList.add("is-magnetic-active");
+
+                  gsap.to(state.el, {
+                    x: tx,
+                    y: ty,
+                    rotation: rot,
+                    duration: 0.32,
+                    ease: "power3.out",
+                    overwrite: "auto",
+                    force3D: true,
+                  });
+                } else if (state.pulled) {
+                  releaseHeaderTarget(state);
+                }
+              });
+            },
+            { passive: true }
+          );
+
+          pointerHost.addEventListener("pointerleave", () => {
+            targets.forEach(releaseHeaderTarget);
+          });
+
+          if (isCoarsePointer) {
+            targets.forEach((state) => {
+              state.el.addEventListener("click", () => {
+                if (
+                  header.classList.contains("is-story-pending") &&
+                  header.dataset.storyRevealed !== "1"
+                ) {
+                  return;
+                }
+                state.el.classList.add("is-magnetic-active");
+                gsap
+                  .timeline({
+                    onComplete: () => state.el.classList.remove("is-magnetic-active"),
+                  })
+                  .to(state.el, {
+                    y: -4,
+                    scale: 1.03,
+                    duration: 0.16,
+                    ease: "power2.out",
+                    overwrite: "auto",
+                    force3D: true,
+                  })
+                  .to(state.el, {
+                    y: 0,
+                    scale: 1,
+                    duration: 0.56,
+                    ease: "elastic.out(1, 0.45)",
+                    overwrite: "auto",
+                    force3D: true,
+                  });
+              });
+            });
+          }
+        });
+
+        // B. Interactive Controls & Buttons
+        const releaseControlTarget = (state) => {
+          if (!state || !state.pulled) return;
+          state.pulled = false;
+          state.x = 0;
+          state.y = 0;
+          gsap.to(state.el, {
+            x: 0,
+            y: 0,
+            duration: 0.65,
+            ease: "elastic.out(1, 0.4)",
+            overwrite: "auto",
+            force3D: true,
+            clearProps: "transform",
+            onComplete: () => {
+              state.el.classList.remove("is-magnetic-pulling");
+            },
+          });
+        };
+
+        const controlStates = [];
+        const controlSelector =
+          ".btn, .filter-pill, .specials-tab, .menu-card-action, .delivery-btn, .coverflow-zoom, .social-btn, .float-wa, .back-to-top";
+
+        document.querySelectorAll(controlSelector).forEach((el) => {
+          el.classList.add("is-magnetic-control");
+          const state = { el, x: 0, y: 0, pulled: false };
+          controlStates.push(state);
+
+          el.addEventListener(
+            "pointermove",
+            (event) => {
+              if (event.pointerType === "touch") return;
+              if (el.classList.contains("specials-tab") && window.innerWidth <= 900) return;
+              if (el.classList.contains("back-to-top") && !el.classList.contains("is-visible")) {
+                return;
+              }
+
+              const rect = el.getBoundingClientRect();
+              const centerX = rect.left + rect.width * 0.5 - state.x;
+              const centerY = rect.top + rect.height * 0.5 - state.y;
+              const tx = clamp((event.clientX - centerX) * controlStrength, -controlMaxOffset, controlMaxOffset);
+              const ty = clamp((event.clientY - centerY) * controlStrength, -controlMaxOffset, controlMaxOffset);
+
+              state.x = tx;
+              state.y = ty;
+              state.pulled = true;
+              el.classList.add("is-magnetic-pulling");
+
+              gsap.to(el, {
+                x: tx,
+                y: ty,
+                duration: 0.28,
+                ease: "power3.out",
+                overwrite: "auto",
+                force3D: true,
+              });
+            },
+            { passive: true }
+          );
+
+          el.addEventListener("pointerleave", () => {
+            releaseControlTarget(state);
+          });
+        });
+
+        window.addEventListener("blur", () => {
+          headerTargetGroups.forEach((targets) => targets.forEach(releaseHeaderTarget));
+          controlStates.forEach(releaseControlTarget);
+        });
       }
     }
   });

@@ -263,12 +263,6 @@ const site = {
       parallaxDepth: 14,
       drawings: { enabled: true },
       morph: { enabled: true },
-      matrixDecode: {
-        enabled: true,
-        chars: "01◈◇◆▓▒░<>/\\アイウエオ",
-        duration: 0.9,
-        headerDuration: 1.1,
-      },
       chapters: [
         {
           id: "hero",
@@ -325,6 +319,16 @@ const site = {
           shapeKey: "pin",
         },
       ],
+    },
+    magneticPull: {
+      enabled: true,
+      respectReducedMotion: false,
+      headerStrength: 0.36,
+      headerMaxOffset: 18,
+      headerRadius: 190,
+      headerMaxRotation: 1.8,
+      controlStrength: 0.28,
+      controlMaxOffset: 10,
     },
   },
   whatsapp: { primary: WHATSAPP_PRIMARY, secondary: WHATSAPP_SECONDARY },
