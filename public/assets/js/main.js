@@ -12,6 +12,9 @@
   onReady(() => {
     const prefersReducedMotion =
       Boolean(window.matchMedia) && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isCoarsePointer =
+      Boolean(window.matchMedia) && window.matchMedia("(pointer: coarse)").matches;
+    const isMobileViewport = () => window.innerWidth <= 900 || isCoarsePointer;
 
     /* ----------------------------------------------------------------------
        00. Background GSAP Particle Float Field
@@ -77,7 +80,7 @@
 
             vw = window.innerWidth;
             vh = window.innerHeight;
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const dpr = Math.min(window.devicePixelRatio || 1, vw <= 768 ? 1.5 : 2);
             pfCanvas.width = Math.round(vw * dpr);
             pfCanvas.height = Math.round(vh * dpr);
             pfCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -138,6 +141,7 @@
           window.addEventListener(
             "pointermove",
             (event) => {
+              if (event.pointerType === "touch") return;
               pfPointer.x = event.clientX;
               pfPointer.y = event.clientY;
               pfPointer.active = true;
@@ -248,7 +252,10 @@
           window.addEventListener(
             "resize",
             () => {
-              if (Math.abs(window.innerWidth - vw) <= 4 && Math.abs(window.innerHeight - vh) <= 4) {
+              if (
+                Math.abs(window.innerWidth - vw) <= 4 &&
+                (isMobileViewport() || Math.abs(window.innerHeight - vh) < 180)
+              ) {
                 return;
               }
               clearTimeout(resizeFieldTimer);
@@ -413,6 +420,7 @@
           };
 
           const updatePointerFromEvent = (event) => {
+            if (event.pointerType === "touch") return;
             const rect = particleCanvas.getBoundingClientRect();
             pointer.x = event.clientX - rect.left;
             pointer.y = event.clientY - rect.top;
@@ -712,17 +720,34 @@
     const navLinks = Array.from(document.querySelectorAll(".desktop-nav .nav-link, .drawer-nav .drawer-link"));
     const sections = Array.from(document.querySelectorAll("main section[id]"));
 
+    let lastScrolled = null;
+    let lastBackVisible = null;
+    let headerScrollRaf = false;
+
     const handleScrollState = () => {
       const y = window.scrollY;
-      if (header) {
-        header.classList.toggle("is-scrolled", y > 40);
+      const isScrolled = y > 40;
+      const isBackVisible = y > 320;
+      if (header && isScrolled !== lastScrolled) {
+        lastScrolled = isScrolled;
+        header.classList.toggle("is-scrolled", isScrolled);
       }
-      if (backToTop) {
-        backToTop.classList.toggle("is-visible", y > 320);
+      if (backToTop && isBackVisible !== lastBackVisible) {
+        lastBackVisible = isBackVisible;
+        backToTop.classList.toggle("is-visible", isBackVisible);
       }
     };
 
-    window.addEventListener("scroll", handleScrollState, { passive: true });
+    const scheduleHeaderScrollState = () => {
+      if (headerScrollRaf) return;
+      headerScrollRaf = true;
+      window.requestAnimationFrame(() => {
+        headerScrollRaf = false;
+        handleScrollState();
+      });
+    };
+
+    window.addEventListener("scroll", scheduleHeaderScrollState, { passive: true });
     handleScrollState();
 
     if (backToTop) {
@@ -855,22 +880,24 @@
         card.classList.add("is-sliding");
       });
 
+      const isMobileSlide = window.innerWidth <= 768;
+
       window.gsap.fromTo(
         targets,
         {
           autoAlpha: 0,
-          x: (i) => (window.innerWidth > 900 ? (i % 2 === 0 ? -distance : distance) : -Math.round(distance * 0.75)),
-          y,
-          scale: 0.96,
+          x: (i) => (isMobileSlide ? 0 : i % 2 === 0 ? -distance : distance),
+          y: isMobileSlide ? 18 : y,
+          scale: isMobileSlide ? 0.98 : 0.96,
         },
         {
           autoAlpha: 1,
           x: 0,
           y: 0,
           scale: 1,
-          duration,
+          duration: isMobileSlide ? Math.min(duration, 0.48) : duration,
           ease: "power3.out",
-          stagger,
+          stagger: isMobileSlide ? Math.min(stagger, 0.055) : stagger,
           overwrite: "auto",
           clearProps: "transform,opacity,visibility",
           onComplete: () => {
@@ -884,6 +911,7 @@
 
     if (staggerActive && menuCards.length > 0 && "IntersectionObserver" in window) {
       menuCards.forEach((card) => card.classList.add("is-slide-pending"));
+      const mobileMenuObserver = window.innerWidth <= 768;
 
       menuCardObserver = new IntersectionObserver(
         (entries, obs) => {
@@ -901,7 +929,9 @@
             animateMenuCards(batch);
           }
         },
-        { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+        mobileMenuObserver
+          ? { threshold: 0.01, rootMargin: "0px 0px 40px 0px" }
+          : { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
       );
 
       menuCards.forEach((card) => menuCardObserver.observe(card));
@@ -1197,17 +1227,35 @@
       if (gravityActive) {
         const tilts = [-maxTilt, maxTilt * 0.8, -maxTilt * 0.7, maxTilt * 0.9];
 
-        const runGravityDrop = () => {
-          gravityCards.forEach((c) => {
+        const dropCards = (cardsToDrop, { compact = false } = {}) => {
+          if (!cardsToDrop.length) return;
+          const effectiveHeight = compact ? Math.min(dropHeight, 68) : dropHeight;
+          const effectiveTilt = compact ? Math.min(maxTilt, 3) : maxTilt;
+          const effectiveDuration = compact ? Math.min(dropDuration, 0.78) : dropDuration;
+          const effectiveStagger = compact ? Math.min(dropStagger, 0.08) : dropStagger;
+          const compactTilts = [
+            -effectiveTilt,
+            effectiveTilt * 0.8,
+            -effectiveTilt * 0.7,
+            effectiveTilt * 0.9,
+          ];
+
+          cardsToDrop.forEach((c) => {
             c.classList.remove("is-drop-pending");
             c.classList.add("is-dropping");
           });
-          window.gsap.killTweensOf(gravityCards);
+          window.gsap.killTweensOf(cardsToDrop);
 
-          window.gsap.set(gravityCards, {
+          window.gsap.set(cardsToDrop, {
             autoAlpha: 0,
-            y: (i) => -(dropHeight + (i % 2) * 35),
-            rotation: (i) => tilts[i % tilts.length],
+            y: (i, target) => {
+              const idx = Number(target.dataset.dropIndex ?? i);
+              return -(effectiveHeight + (idx % 2) * (compact ? 14 : 35));
+            },
+            rotation: (i, target) => {
+              const idx = Number(target.dataset.dropIndex ?? i);
+              return compactTilts[idx % compactTilts.length];
+            },
             scale: 0.92,
             transformOrigin: "50% 80%",
             force3D: true,
@@ -1215,21 +1263,23 @@
 
           const dropTl = window.gsap.timeline({
             onComplete: () => {
-              gravityCards.forEach((c) => c.classList.remove("is-dropping"));
-              window.gsap.set(gravityCards, { clearProps: "transform,opacity,visibility,transformOrigin" });
+              cardsToDrop.forEach((c) => c.classList.remove("is-dropping"));
+              window.gsap.set(cardsToDrop, {
+                clearProps: "transform,opacity,visibility,transformOrigin",
+              });
             },
           });
 
           dropTl
-            .to(gravityCards, { autoAlpha: 1, duration: 0.22, stagger: dropStagger, ease: "power1.out" }, 0)
-            .to(gravityCards, { y: 0, duration: dropDuration, stagger: dropStagger, ease: "bounce.out" }, 0)
+            .to(cardsToDrop, { autoAlpha: 1, duration: 0.22, stagger: effectiveStagger, ease: "power1.out" }, 0)
+            .to(cardsToDrop, { y: 0, duration: effectiveDuration, stagger: effectiveStagger, ease: "bounce.out" }, 0)
             .to(
-              gravityCards,
+              cardsToDrop,
               {
                 rotation: 0,
                 scale: 1,
-                duration: dropDuration * 0.92,
-                stagger: dropStagger,
+                duration: effectiveDuration * 0.92,
+                stagger: effectiveStagger,
                 ease: "elastic.out(1, 0.55)",
               },
               0.12
@@ -1239,20 +1289,41 @@
         if ("IntersectionObserver" in window) {
           gravityCards.forEach((c) => c.classList.add("is-drop-pending"));
 
-          const dropObserver = new IntersectionObserver(
-            (entries, obs) => {
-              entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                  obs.unobserve(deliveryGrid);
-                  runGravityDrop();
+          if (window.innerWidth <= 768) {
+            const mobileDropObserver = new IntersectionObserver(
+              (entries, obs) => {
+                const batch = [];
+                entries.forEach((entry) => {
+                  if (!entry.isIntersecting) return;
+                  obs.unobserve(entry.target);
+                  batch.push(entry.target);
+                });
+                if (batch.length) {
+                  batch.sort(
+                    (a, b) => Number(a.dataset.dropIndex || 0) - Number(b.dataset.dropIndex || 0)
+                  );
+                  dropCards(batch, { compact: true });
                 }
-              });
-            },
-            { threshold: 0.15 }
-          );
-          dropObserver.observe(deliveryGrid);
+              },
+              { threshold: 0.06, rootMargin: "0px 0px 24px 0px" }
+            );
+            gravityCards.forEach((card) => mobileDropObserver.observe(card));
+          } else {
+            const dropObserver = new IntersectionObserver(
+              (entries, obs) => {
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    obs.unobserve(deliveryGrid);
+                    dropCards(gravityCards, { compact: false });
+                  }
+                });
+              },
+              { threshold: 0.15 }
+            );
+            dropObserver.observe(deliveryGrid);
+          }
         } else {
-          runGravityDrop();
+          dropCards(gravityCards, { compact: window.innerWidth <= 768 });
         }
 
         gravityCards.forEach((card, idx) => {
@@ -1488,11 +1559,15 @@
 
       // Hover/focus pause
       const galleryWrap = coverflowEl.closest(".coverflow-gallery-wrap") || coverflowEl;
-      galleryWrap.addEventListener("pointerenter", () => {
-        isHovered = true;
+      galleryWrap.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "mouse") {
+          isHovered = true;
+        }
       });
-      galleryWrap.addEventListener("pointerleave", () => {
-        isHovered = false;
+      galleryWrap.addEventListener("pointerleave", (event) => {
+        if (event.pointerType === "mouse") {
+          isHovered = false;
+        }
       });
       galleryWrap.addEventListener("focusin", () => {
         isHovered = true;
@@ -1536,18 +1611,22 @@
         deltaX = 0;
       });
 
-      window.addEventListener("pointermove", (event) => {
-        if (!pointerDown) return;
-        const dx = event.clientX - startX;
-        const dy = event.clientY - startY;
-        if (!isDragging && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
-          isDragging = true;
-          coverflowEl.classList.add("is-dragging");
-        }
-        if (isDragging) {
-          deltaX = dx;
-        }
-      });
+      window.addEventListener(
+        "pointermove",
+        (event) => {
+          if (!pointerDown) return;
+          const dx = event.clientX - startX;
+          const dy = event.clientY - startY;
+          if (!isDragging && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+            isDragging = true;
+            coverflowEl.classList.add("is-dragging");
+          }
+          if (isDragging) {
+            deltaX = dx;
+          }
+        },
+        { passive: true }
+      );
 
       const finishPointerDrag = () => {
         if (!pointerDown) return;
@@ -1566,8 +1645,8 @@
         deltaX = 0;
       };
 
-      window.addEventListener("pointerup", finishPointerDrag);
-      window.addEventListener("pointercancel", finishPointerDrag);
+      window.addEventListener("pointerup", finishPointerDrag, { passive: true });
+      window.addEventListener("pointercancel", finishPointerDrag, { passive: true });
 
       // Card clicks: center opens Lightbox, side brings to center
       galleryItems.forEach((card, idx) => {
@@ -1960,28 +2039,37 @@
             }
           }
 
+          const isDesktopView = window.innerWidth >= 1320;
+          const isCompactPill = window.innerWidth <= 600;
+
           if (animate) {
-            if (storyMorphCode && current.code) {
+            if (isDesktopView && storyMorphCode && current.code) {
               matrixDecodeText(storyMorphCode, current.code, {
                 duration: matrixDuration * 0.82,
               });
+            } else if (storyMorphCode && current.code) {
+              storyMorphCode.textContent = current.code;
             }
-            if (storyPillCode && current.code) {
+            if (!isCompactPill && storyPillCode && current.code) {
               matrixDecodeText(storyPillCode, current.code, {
                 duration: matrixDuration * 0.82,
               });
+            } else if (storyPillCode && current.code) {
+              storyPillCode.textContent = current.code;
             }
             if (storyPillTitle) {
               matrixDecodeText(storyPillTitle, current.title, {
                 duration: matrixDuration * 0.9,
               });
             }
-            if (storyPillCaption) {
+            if (!isCompactPill && storyPillCaption) {
               matrixDecodeText(storyPillCaption, current.caption, {
                 duration: matrixDuration,
               });
+            } else if (storyPillCaption) {
+              storyPillCaption.textContent = current.caption;
             }
-            if (storyPillBody) {
+            if (!isCompactPill && storyPillBody) {
               gsap.fromTo(
                 storyPillBody,
                 { y: 6, opacity: 0.45 },
@@ -2057,16 +2145,36 @@
           sectionHeaders.forEach((header) => headerObserver.observe(header));
         }
 
+        let lastStoryWidth = window.innerWidth;
+        let cachedSectionTops = [];
+        let cachedDocHeight = 0;
+
+        const measureSectionTops = () => {
+          const scrollY = window.scrollY || window.pageYOffset || 0;
+          cachedDocHeight = document.documentElement.scrollHeight;
+          cachedSectionTops = chapters.map(
+            (ch) => ch.section.getBoundingClientRect().top + scrollY
+          );
+        };
+
+        measureSectionTops();
+
         const updateStory = () => {
           const docHeight = document.documentElement.scrollHeight;
           const winHeight = window.innerHeight || 1;
           const scrollable = Math.max(0, docHeight - winHeight);
           const scrollY = window.scrollY || window.pageYOffset || 0;
           const progress = scrollable > 0 ? Math.min(1, Math.max(0, scrollY / scrollable)) : 0;
+          const isDesktopStory = window.innerWidth >= 1320;
+          const mobileNoParallax = isMobileViewport();
+
+          if (docHeight !== cachedDocHeight || cachedSectionTops.length !== chapters.length) {
+            measureSectionTops();
+          }
 
           if (setProgressScale) setProgressScale(progress);
 
-          if (drawEnabled && globalDrawPaths.length) {
+          if (isDesktopStory && drawEnabled && globalDrawPaths.length) {
             globalDrawPaths.forEach(({ len, setOffset }) => {
               setOffset(len * (1 - progress));
             });
@@ -2087,30 +2195,28 @@
             });
           }
 
+          const pillVisible = scrollY > 110;
           if (storyPill) {
-            storyPill.classList.toggle("is-visible", scrollY > 110);
+            storyPill.classList.toggle("is-visible", pillVisible);
           }
 
           const triggerLine = winHeight * 0.42;
+          const focusScroll = scrollY + triggerLine;
           let nextIdx = 0;
           if (scrollable > 0 && scrollY + winHeight >= docHeight - 28) {
             nextIdx = chapters.length - 1;
           } else {
-            for (let i = 0; i < chapters.length; i += 1) {
-              const rect = chapters[i].section.getBoundingClientRect();
-              if (rect.top <= triggerLine) {
+            for (let i = 0; i < cachedSectionTops.length; i += 1) {
+              if (cachedSectionTops[i] <= focusScroll) {
                 nextIdx = i;
               }
             }
           }
           setActiveChapter(nextIdx, activeChapterIdx !== -1);
 
-          if (morphEnabled && morphPairs.length) {
-            const tops = chapters.map(
-              (ch) => ch.section.getBoundingClientRect().top + scrollY
-            );
-            const focusScroll = scrollY + triggerLine;
+          if (morphEnabled && morphPairs.length && (isDesktopStory || pillVisible)) {
             let floatIdx = 0;
+            const tops = cachedSectionTops;
             if (focusScroll >= tops[tops.length - 1]) {
               floatIdx = chapters.length - 1;
             } else if (focusScroll > tops[0]) {
@@ -2129,15 +2235,19 @@
                 ? 1
                 : Math.min(1, Math.max(0, floatIdx - segIdx));
             const morphedD = morphPairs[segIdx](localT);
-            if (storyMorphPath) storyMorphPath.setAttribute("d", morphedD);
-            if (storyPillMorphPath) storyPillMorphPath.setAttribute("d", morphedD);
-            if (setMorphRotate) setMorphRotate(progress * 18 - 9);
-            if (setMorphScale) {
-              setMorphScale(0.94 + Math.sin(localT * Math.PI) * 0.1);
+            if (isDesktopStory && storyMorphPath) {
+              storyMorphPath.setAttribute("d", morphedD);
+              if (setMorphRotate) setMorphRotate(progress * 18 - 9);
+              if (setMorphScale) {
+                setMorphScale(0.94 + Math.sin(localT * Math.PI) * 0.1);
+              }
+            }
+            if (pillVisible && storyPillMorphPath) {
+              storyPillMorphPath.setAttribute("d", morphedD);
             }
           }
 
-          if (parallaxDepth > 0) {
+          if (parallaxDepth > 0 && !mobileNoParallax) {
             const viewportMid = winHeight * 0.5;
             headerParallaxSetters.forEach(({ el, setY }) => {
               const rect = el.getBoundingClientRect();
@@ -2160,6 +2270,14 @@
         };
 
         const refreshDrawLengths = () => {
+          if (Math.abs(window.innerWidth - lastStoryWidth) <= 4 && isMobileViewport()) {
+            return;
+          }
+          lastStoryWidth = window.innerWidth;
+          measureSectionTops();
+          if (isMobileViewport()) {
+            headerParallaxSetters.forEach(({ el }) => gsap.set(el, { clearProps: "y" }));
+          }
           const refreshList = [...globalDrawPaths];
           flourishGroups.forEach((g) => refreshList.push(...g.entries));
           refreshList.forEach((item) => {
