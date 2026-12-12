@@ -155,7 +155,7 @@ const site = {
     coverflow: {
       enabled: true,
       respectReducedMotion: false,
-      duration: 0.3,
+      duration: 0.5,
       autoplay: true,
       autoplayDelay: 2,
       visibleSides: 3,
