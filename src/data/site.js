@@ -329,6 +329,14 @@ const site = {
       smoothTouch: 0.1,
       effects: true,
     },
+    continuousSections: {
+      enabled: true,
+      respectReducedMotion: false,
+      duration: 1.05,
+      tolerance: 24,
+      wrap: true,
+      edgeThreshold: 90,
+    },
   },
   whatsapp: { primary: WHATSAPP_PRIMARY, secondary: WHATSAPP_SECONDARY },
 };

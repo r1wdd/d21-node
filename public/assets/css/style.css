@@ -2947,3 +2947,77 @@ body.lightbox-open .story-morph-stage {
   transform: none;
   transition: none;
 }
+
+/* ==========================================================================
+   Animated Continuous Sections (GSAP Observer)
+   ========================================================================== */
+html.has-continuous-sections,
+html.has-continuous-sections body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html.has-continuous-sections #smooth-wrapper,
+html.has-continuous-sections #smooth-content,
+html.has-continuous-sections main {
+  height: 100%;
+  transform: none !important;
+}
+
+html.has-continuous-sections main > section[id] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: clip;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  visibility: hidden;
+  z-index: 1;
+  background-color: var(--bg-base);
+  will-change: transform, opacity;
+}
+
+html.has-continuous-sections main > section[id]:not(#hero) {
+  padding-top: calc(var(--header-height) + 2.5rem);
+  padding-bottom: 5.5rem;
+}
+
+html.has-continuous-sections main > section.section-elevated {
+  background-color: var(--bg-elevated);
+}
+
+html.has-continuous-sections main > section.is-cs-active {
+  z-index: 2;
+  visibility: visible;
+}
+
+html.has-continuous-sections #contact > .site-footer {
+  margin-top: 3.5rem;
+}
+
+html.has-continuous-sections #particle-float-field {
+  z-index: 3;
+  opacity: 0.72;
+  mix-blend-mode: screen;
+}
+
+html.has-continuous-sections main > section[id]::-webkit-scrollbar {
+  width: 6px;
+}
+
+html.has-continuous-sections main > section[id]::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html.has-continuous-sections main > section[id]::-webkit-scrollbar-thumb {
+  background: rgba(212, 168, 83, 0.28);
+  border-radius: var(--radius-pill);
+}
+
+html.has-continuous-sections main > section[id]::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 168, 83, 0.5);
+}

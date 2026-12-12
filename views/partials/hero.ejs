@@ -1,7 +1,8 @@
 <%
   const magCfg = (site.ui && site.ui.magneticPull) || {};
   const smoothCfg = (site.ui && site.ui.scrollSmoother) || {};
-  const smootherEnabled = smoothCfg.enabled !== false;
+  const csCfg = (site.ui && site.ui.continuousSections) || {};
+  const smootherEnabled = smoothCfg.enabled !== false && csCfg.enabled === false;
 %>
 <div
   id="smooth-wrapper"
@@ -14,6 +15,12 @@
   <div id="smooth-content">
   <main
     id="main"
+    data-cs-enabled="<%= csCfg.enabled !== false ? 'true' : 'false' %>"
+    data-cs-respect-reduced-motion="<%= csCfg.respectReducedMotion ? 'true' : 'false' %>"
+    data-cs-duration="<%= csCfg.duration ?? 1.05 %>"
+    data-cs-tolerance="<%= csCfg.tolerance ?? 24 %>"
+    data-cs-wrap="<%= csCfg.wrap !== false ? 'true' : 'false' %>"
+    data-cs-edge-threshold="<%= csCfg.edgeThreshold ?? 90 %>"
     data-magnetic-enabled="<%= magCfg.enabled !== false ? 'true' : 'false' %>"
     data-magnetic-respect-reduced-motion="<%= magCfg.respectReducedMotion ? 'true' : 'false' %>"
     data-magnetic-header-strength="<%= magCfg.headerStrength ?? 0.36 %>"
