@@ -17,6 +17,98 @@
     const isMobileViewport = () => window.innerWidth <= 900 || isCoarsePointer;
 
     /* ----------------------------------------------------------------------
+       00A. GSAP ScrollSmoother
+       ---------------------------------------------------------------------- */
+    const smoothWrapper = document.getElementById("smooth-wrapper");
+    const smoothContent = document.getElementById("smooth-content");
+    let smoother = null;
+    const smootherTickListeners = [];
+
+    const registerSmootherTick = (fn) => {
+      if (typeof fn === "function") {
+        smootherTickListeners.push(fn);
+      }
+    };
+
+    const getScrollY = () => (smoother ? smoother.scrollTop() : window.scrollY || window.pageYOffset || 0);
+
+    const setSmootherPaused = (paused) => {
+      if (smoother && typeof smoother.paused === "function") {
+        smoother.paused(Boolean(paused));
+      }
+    };
+
+    const refreshSmoother = () => {
+      if (smoother && window.ScrollTrigger && typeof window.ScrollTrigger.refresh === "function") {
+        window.ScrollTrigger.refresh();
+      }
+    };
+
+    const scrollToTarget = (target, offset = 76) => {
+      if (smoother) {
+        if (typeof target === "number") {
+          smoother.scrollTo(target, true);
+          return;
+        }
+        if (target && typeof target.getBoundingClientRect === "function") {
+          smoother.scrollTo(target, true, `top ${offset}px`);
+          return;
+        }
+      }
+      if (typeof target === "number") {
+        window.scrollTo({ top: target, behavior: "smooth" });
+      } else if (target && typeof target.scrollIntoView === "function") {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    };
+
+    if (smoothWrapper && smoothContent && window.gsap && window.ScrollTrigger && window.ScrollSmoother) {
+      const ssEnabled = smoothWrapper.dataset.smootherEnabled !== "false";
+      const ssRespectReduced = smoothWrapper.dataset.smootherRespectReducedMotion === "true";
+      const parsedSmooth = parseFloat(smoothWrapper.dataset.smootherSmooth || "");
+      const smoothAmount = Number.isFinite(parsedSmooth) && parsedSmooth > 0 ? parsedSmooth : 1.15;
+      const parsedSmoothTouch = parseFloat(smoothWrapper.dataset.smootherSmoothTouch || "");
+      const smoothTouchAmount =
+        Number.isFinite(parsedSmoothTouch) && parsedSmoothTouch > 0 ? parsedSmoothTouch : false;
+      const ssEffects = smoothWrapper.dataset.smootherEffects !== "false";
+
+      if (ssEnabled && !(ssRespectReduced && prefersReducedMotion)) {
+        window.gsap.registerPlugin(window.ScrollTrigger, window.ScrollSmoother);
+        document.documentElement.classList.add("has-scroll-smoother");
+
+        smoother = window.ScrollSmoother.create({
+          wrapper: smoothWrapper,
+          content: smoothContent,
+          smooth: smoothAmount,
+          smoothTouch: smoothTouchAmount,
+          effects: ssEffects,
+          ignoreMobileResize: true,
+          onUpdate: () => {
+            for (let i = 0; i < smootherTickListeners.length; i += 1) {
+              smootherTickListeners[i]();
+            }
+          },
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach((link) => {
+          link.addEventListener("click", (event) => {
+            const href = link.getAttribute("href") || "";
+            if (href.length <= 1) return;
+            const target = document.getElementById(href.slice(1));
+            if (!target) return;
+            event.preventDefault();
+            if (document.body.classList.contains("drawer-open")) {
+              setSmootherPaused(false);
+            }
+            scrollToTarget(target);
+          });
+        });
+
+        window.addEventListener("load", refreshSmoother, { once: true });
+      }
+    }
+
+    /* ----------------------------------------------------------------------
        00. Background GSAP Particle Float Field
        ---------------------------------------------------------------------- */
     const pfCanvas = document.getElementById("particle-float-field");
@@ -159,7 +251,7 @@
             if (document.hidden || fieldParticles.length === 0) return;
 
             pfCtx.clearRect(0, 0, vw, vh);
-            smoothScrollY += (window.scrollY - smoothScrollY) * 0.08;
+            smoothScrollY += (getScrollY() - smoothScrollY) * 0.08;
 
             const margin = 48;
             const spanX = vw + margin * 2;
@@ -725,7 +817,7 @@
     let headerScrollRaf = false;
 
     const handleScrollState = () => {
-      const y = window.scrollY;
+      const y = getScrollY();
       const isScrolled = y > 40;
       const isBackVisible = y > 320;
       if (header && isScrolled !== lastScrolled) {
@@ -748,11 +840,12 @@
     };
 
     window.addEventListener("scroll", scheduleHeaderScrollState, { passive: true });
+    registerSmootherTick(scheduleHeaderScrollState);
     handleScrollState();
 
     if (backToTop) {
       backToTop.addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        scrollToTarget(0);
       });
     }
 
@@ -786,6 +879,7 @@
       drawer.classList.toggle("is-open", open);
       drawerBackdrop.classList.toggle("is-open", open);
       document.body.classList.toggle("drawer-open", open);
+      setSmootherPaused(open);
       navToggle.setAttribute("aria-expanded", String(open));
       drawer.setAttribute("aria-hidden", String(!open));
       if (open && drawerClose) {
@@ -990,6 +1084,8 @@
       } else if (!staggerActive) {
         visibleCards.forEach((card) => card.classList.remove("is-slide-pending"));
       }
+
+      refreshSmoother();
     };
 
     filterButtons.forEach((btn) => {
@@ -1612,6 +1708,7 @@
       renderLightboxItem(index);
       lightbox.hidden = false;
       document.body.classList.add("lightbox-open");
+      setSmootherPaused(true);
       if (lightboxClose) lightboxClose.focus();
     };
 
@@ -1619,6 +1716,7 @@
       if (!lightbox || lightbox.hidden) return;
       lightbox.hidden = true;
       document.body.classList.remove("lightbox-open");
+      setSmootherPaused(false);
       if (lightboxImg) lightboxImg.src = "";
       if (lastTrigger && typeof lastTrigger.focus === "function") {
         lastTrigger.focus();
@@ -2254,8 +2352,10 @@
         let cachedDocHeight = 0;
 
         const measureSectionTops = () => {
-          const scrollY = window.scrollY || window.pageYOffset || 0;
-          cachedDocHeight = document.documentElement.scrollHeight;
+          const scrollY = getScrollY();
+          cachedDocHeight = smoothContent
+            ? smoothContent.scrollHeight
+            : document.documentElement.scrollHeight;
           cachedSectionTops = chapters.map(
             (ch) => ch.section.getBoundingClientRect().top + scrollY
           );
@@ -2264,10 +2364,12 @@
         measureSectionTops();
 
         const updateStory = () => {
-          const docHeight = document.documentElement.scrollHeight;
+          const docHeight = smoothContent
+            ? smoothContent.scrollHeight
+            : document.documentElement.scrollHeight;
           const winHeight = window.innerHeight || 1;
           const scrollable = Math.max(0, docHeight - winHeight);
-          const scrollY = window.scrollY || window.pageYOffset || 0;
+          const scrollY = getScrollY();
           const progress = scrollable > 0 ? Math.min(1, Math.max(0, scrollY / scrollable)) : 0;
           const isDesktopStory = window.innerWidth >= 1320;
           const mobileNoParallax = isMobileViewport();
@@ -2398,13 +2500,14 @@
 
         window.addEventListener("scroll", scheduleStoryUpdate, { passive: true });
         window.addEventListener("resize", refreshDrawLengths, { passive: true });
+        registerSmootherTick(scheduleStoryUpdate);
 
         if (storyPill) {
           storyPill.addEventListener("click", () => {
             const targetId = storyPill.dataset.nextChapter;
             const targetSection = targetId ? document.getElementById(targetId) : null;
             if (targetSection) {
-              targetSection.scrollIntoView({ behavior: "smooth", block: "start" });
+              scrollToTarget(targetSection);
             }
           });
         }

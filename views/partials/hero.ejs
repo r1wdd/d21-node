@@ -1,4 +1,17 @@
-<% const magCfg = (site.ui && site.ui.magneticPull) || {}; %>
+<%
+  const magCfg = (site.ui && site.ui.magneticPull) || {};
+  const smoothCfg = (site.ui && site.ui.scrollSmoother) || {};
+  const smootherEnabled = smoothCfg.enabled !== false;
+%>
+<div
+  id="smooth-wrapper"
+  data-smoother-enabled="<%= smootherEnabled ? 'true' : 'false' %>"
+  data-smoother-respect-reduced-motion="<%= smoothCfg.respectReducedMotion ? 'true' : 'false' %>"
+  data-smoother-smooth="<%= smoothCfg.smooth ?? 1.15 %>"
+  data-smoother-smooth-touch="<%= smoothCfg.smoothTouch ?? 0.1 %>"
+  data-smoother-effects="<%= smoothCfg.effects !== false ? 'true' : 'false' %>"
+>
+  <div id="smooth-content">
   <main
     id="main"
     data-magnetic-enabled="<%= magCfg.enabled !== false ? 'true' : 'false' %>"
@@ -12,7 +25,7 @@
   >
     <!-- Hero Section -->
     <section id="hero" class="hero">
-      <div class="hero-bg" aria-hidden="true">
+      <div class="hero-bg" aria-hidden="true" data-speed="0.88">
         <picture>
           <source srcset="<%= site.hero.background.avif %>" type="image/avif">
           <img src="<%= site.hero.background.fallback %>" alt="" class="hero-bg-img" fetchpriority="high">
@@ -79,7 +92,7 @@
           </div>
         </div>
 
-        <div class="hero-info-bar reveal">
+        <div class="hero-info-bar reveal" data-speed="1.04">
           <% site.hero.info.forEach(function (info) { %>
           <div class="hero-info-item">
             <div class="hero-info-icon" aria-hidden="true">

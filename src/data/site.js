@@ -330,6 +330,13 @@ const site = {
       controlStrength: 0.28,
       controlMaxOffset: 10,
     },
+    scrollSmoother: {
+      enabled: true,
+      respectReducedMotion: false,
+      smooth: 1.15,
+      smoothTouch: 0.1,
+      effects: true,
+    },
   },
   whatsapp: { primary: WHATSAPP_PRIMARY, secondary: WHATSAPP_SECONDARY },
 };

@@ -55,6 +55,18 @@ html {
   overflow-x: clip;
 }
 
+html.has-scroll-smoother {
+  scroll-behavior: auto;
+}
+
+#smooth-wrapper {
+  overflow-x: clip;
+}
+
+#smooth-content {
+  will-change: transform;
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -704,6 +716,7 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
 }
 
 .hero-bg picture,
@@ -712,6 +725,11 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
   height: 100%;
   object-fit: cover;
   object-position: center;
+}
+
+.hero-bg-img {
+  transform: scale(1.12);
+  transform-origin: center;
 }
 
 .hero-overlay {
