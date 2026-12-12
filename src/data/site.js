@@ -157,7 +157,7 @@ const site = {
       respectReducedMotion: false,
       duration: 0.5,
       autoplay: true,
-      autoplayDelay: 2,
+      autoplayDelay: 3,
       visibleSides: 3,
     },
   },
