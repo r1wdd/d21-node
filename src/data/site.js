@@ -241,14 +241,6 @@ const site = {
       cardFlipDuration: 0.72,
       flipOnHover: true,
     },
-    specialsTypewriter: {
-      enabled: true,
-      respectReducedMotion: false,
-      leadSpeed: 68,
-      bodySpeed: 90,
-      pauseBetween: 0.16,
-      caretFadeDelay: 0.65,
-    },
     gravityCardDrop: {
       enabled: true,
       respectReducedMotion: false,
