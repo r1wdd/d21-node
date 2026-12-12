@@ -1670,6 +1670,11 @@
     const coverflowCounter = document.getElementById("coverflow-counter");
     const coverflowCaption = document.getElementById("coverflow-caption");
     const coverflowZoom = document.getElementById("coverflow-zoom");
+    const autoplayToggle = document.getElementById("coverflow-autoplay-toggle");
+    const autoplayLabel = autoplayToggle
+      ? autoplayToggle.querySelector(".coverflow-autoplay-label")
+      : null;
+    const autoplayFill = document.getElementById("coverflow-autoplay-fill");
     const coverflowDots = Array.from(document.querySelectorAll(".coverflow-dot[data-index]"));
     const galleryItems = Array.from(document.querySelectorAll(".gallery-item[data-full]"));
 
@@ -1683,6 +1688,7 @@
 
     let activeIndex = 0;
     let goToCoverflow = null;
+    let syncAutoplayState = null;
     let currentGalleryIndex = 0;
     let lastTrigger = null;
 
@@ -1709,6 +1715,7 @@
       lightbox.hidden = false;
       document.body.classList.add("lightbox-open");
       setSmootherPaused(true);
+      if (typeof syncAutoplayState === "function") syncAutoplayState();
       if (lightboxClose) lightboxClose.focus();
     };
 
@@ -1718,6 +1725,7 @@
       document.body.classList.remove("lightbox-open");
       setSmootherPaused(false);
       if (lightboxImg) lightboxImg.src = "";
+      if (typeof syncAutoplayState === "function") syncAutoplayState();
       if (lastTrigger && typeof lastTrigger.focus === "function") {
         lastTrigger.focus();
       }
@@ -1729,17 +1737,19 @@
       const duration = Number.isFinite(parsedDuration) && parsedDuration > 0 ? parsedDuration : 0.72;
       const autoplayEnabled = coverflowEl.dataset.coverflowAutoplay !== "false";
       const parsedAutoplayDelay = parseFloat(coverflowEl.dataset.coverflowAutoplayDelay || "");
-      const autoplayDelay = Number.isFinite(parsedAutoplayDelay) && parsedAutoplayDelay > 0 ? parsedAutoplayDelay : 4.5;
+      const autoplayDelay = Number.isFinite(parsedAutoplayDelay) && parsedAutoplayDelay > 0 ? parsedAutoplayDelay : 3.2;
       const parsedSides = parseInt(coverflowEl.dataset.coverflowVisibleSides || "", 10);
       const visibleSides = Number.isFinite(parsedSides) && parsedSides > 0 ? parsedSides : 3;
       const respectReducedMotion = coverflowEl.dataset.coverflowRespectReducedMotion === "true";
 
       const prevOffsets = new Array(total).fill(null);
+      let userAutoplayOn = autoplayEnabled && !(respectReducedMotion && prefersReducedMotion);
       let isHovered = false;
       let isInView = true;
       let isDragging = false;
       let justDragged = false;
       let autoplayTimer = null;
+      let autoplayTween = null;
 
       const getSpacing = () => {
         const cardWidth = galleryItems[0].offsetWidth || 360;
@@ -1831,20 +1841,87 @@
         });
       };
 
+      const shouldPauseAutoplay = () =>
+        !userAutoplayOn ||
+        isHovered ||
+        isDragging ||
+        !isInView ||
+        document.hidden ||
+        Boolean(lightbox && !lightbox.hidden);
+
+      const syncAutoplayUI = () => {
+        if (!autoplayToggle) return;
+        autoplayToggle.classList.toggle("is-playing", userAutoplayOn);
+        autoplayToggle.classList.toggle("is-paused", !userAutoplayOn);
+        autoplayToggle.setAttribute("aria-pressed", String(userAutoplayOn));
+        autoplayToggle.setAttribute(
+          "aria-label",
+          userAutoplayOn ? "Jeda autoplay galeri" : "Putar autoplay galeri"
+        );
+        if (autoplayLabel) {
+          autoplayLabel.textContent = userAutoplayOn ? "Autoplay" : "Dijeda";
+        }
+      };
+
+      const syncAutoplayPlayback = () => {
+        if (!autoplayTween) return;
+        if (shouldPauseAutoplay()) {
+          autoplayTween.pause();
+        } else {
+          autoplayTween.resume();
+        }
+      };
+      syncAutoplayState = syncAutoplayPlayback;
+
       const stopAutoplay = () => {
+        if (autoplayTween) {
+          autoplayTween.kill();
+          autoplayTween = null;
+        }
         if (autoplayTimer) {
           clearInterval(autoplayTimer);
           autoplayTimer = null;
+        }
+        if (autoplayFill) {
+          if (window.gsap) {
+            window.gsap.set(autoplayFill, { scaleX: 0 });
+          } else {
+            autoplayFill.style.transform = "scaleX(0)";
+          }
         }
       };
 
       const startAutoplay = () => {
         stopAutoplay();
-        if (!autoplayEnabled || autoplayDelay <= 0 || total <= 1) return;
+        syncAutoplayUI();
+        if (!userAutoplayOn || autoplayDelay <= 0 || total <= 1) return;
+
+        if (window.gsap) {
+          autoplayTween = window.gsap.fromTo(
+            autoplayFill || { progress: 0 },
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              duration: autoplayDelay,
+              ease: "none",
+              onComplete: () => {
+                autoplayTween = null;
+                if (shouldPauseAutoplay()) {
+                  startAutoplay();
+                  return;
+                }
+                activeIndex = (activeIndex + 1) % total;
+                layoutCoverflow();
+                startAutoplay();
+              },
+            }
+          );
+          syncAutoplayPlayback();
+          return;
+        }
+
         autoplayTimer = setInterval(() => {
-          if (isHovered || isDragging || !isInView || document.hidden || (lightbox && !lightbox.hidden)) {
-            return;
-          }
+          if (shouldPauseAutoplay()) return;
           activeIndex = (activeIndex + 1) % total;
           layoutCoverflow();
         }, autoplayDelay * 1000);
@@ -1865,29 +1942,34 @@
       layoutCoverflow({ immediate: true });
       startAutoplay();
 
-      // Hover/focus pause
-      const galleryWrap = coverflowEl.closest(".coverflow-gallery-wrap") || coverflowEl;
-      galleryWrap.addEventListener("pointerenter", (event) => {
+      if (autoplayToggle) {
+        autoplayToggle.addEventListener("click", () => {
+          userAutoplayOn = !userAutoplayOn;
+          syncAutoplayUI();
+          if (userAutoplayOn) {
+            startAutoplay();
+          } else {
+            stopAutoplay();
+          }
+        });
+      }
+
+      // Hover pause strictly on the 3D carousel stage (not toolbar buttons/dots)
+      coverflowEl.addEventListener("pointerenter", (event) => {
         if (event.pointerType === "mouse") {
           isHovered = true;
+          syncAutoplayPlayback();
         }
       });
-      galleryWrap.addEventListener("pointerleave", (event) => {
+      coverflowEl.addEventListener("pointerleave", (event) => {
         if (event.pointerType === "mouse") {
           isHovered = false;
-        }
-      });
-      galleryWrap.addEventListener("focusin", () => {
-        isHovered = true;
-      });
-      galleryWrap.addEventListener("focusout", (event) => {
-        if (!galleryWrap.contains(event.relatedTarget)) {
-          isHovered = false;
+          syncAutoplayPlayback();
         }
       });
 
       document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) startAutoplay();
+        syncAutoplayPlayback();
       });
 
       // Pause autoplay when gallery section is off-screen
@@ -1897,9 +1979,10 @@
           (entries) => {
             entries.forEach((entry) => {
               isInView = entry.isIntersecting;
+              syncAutoplayPlayback();
             });
           },
-          { threshold: 0.15 }
+          { threshold: 0.1 }
         );
         galleryObserver.observe(gallerySection);
       }
@@ -1928,6 +2011,7 @@
           if (!isDragging && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
             isDragging = true;
             coverflowEl.classList.add("is-dragging");
+            syncAutoplayPlayback();
           }
           if (isDragging) {
             deltaX = dx;
@@ -1951,6 +2035,7 @@
         }
         isDragging = false;
         deltaX = 0;
+        syncAutoplayPlayback();
       };
 
       window.addEventListener("pointerup", finishPointerDrag, { passive: true });

@@ -15,10 +15,26 @@
               <span class="coverflow-counter" id="coverflow-counter">1 / <%= gallery.length %></span>
               <p class="coverflow-caption" id="coverflow-caption" aria-live="polite"><%= gallery[0] ? gallery[0].caption : '' %></p>
             </div>
-            <button type="button" class="coverflow-zoom btn-shimmer" id="coverflow-zoom">
-              <%- include('icons', { name: 'zoom', size: 15 }) %>
-              <span>Layar Penuh</span>
-            </button>
+            <div class="coverflow-controls">
+              <button
+                type="button"
+                class="coverflow-autoplay-btn btn-shimmer<%= cf.autoplay !== false ? ' is-playing' : ' is-paused' %>"
+                id="coverflow-autoplay-toggle"
+                aria-pressed="<%= cf.autoplay !== false ? 'true' : 'false' %>"
+                aria-label="<%= cf.autoplay !== false ? 'Jeda autoplay galeri' : 'Putar autoplay galeri' %>"
+              >
+                <span class="coverflow-autoplay-dot" aria-hidden="true"></span>
+                <span class="coverflow-autoplay-label"><%= cf.autoplay !== false ? 'Autoplay' : 'Dijeda' %></span>
+              </button>
+              <button type="button" class="coverflow-zoom btn-shimmer" id="coverflow-zoom">
+                <%- include('icons', { name: 'zoom', size: 15 }) %>
+                <span>Layar Penuh</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="coverflow-autoplay-track" id="coverflow-autoplay-track" aria-hidden="true">
+            <span class="coverflow-autoplay-fill" id="coverflow-autoplay-fill"></span>
           </div>
 
           <div class="coverflow-stage-wrap">
