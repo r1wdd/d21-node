@@ -37,7 +37,6 @@
       }
     };
 
-    let scrollPinActive = false;
     let smootherRefreshTimer = null;
 
     const getScrollY = () =>
@@ -53,31 +52,26 @@
       if (!window.ScrollTrigger || typeof window.ScrollTrigger.refresh !== "function") return;
       clearTimeout(smootherRefreshTimer);
       smootherRefreshTimer = setTimeout(() => {
-        window.ScrollTrigger.refresh();
+        window.ScrollTrigger.refresh(true);
+        syncSmootherTicks();
       }, 70);
     };
 
     const scrollToTarget = (target, offset = 76) => {
-      const scrollAnchor =
-        target && typeof target.closest === "function"
-          ? target.closest(".pin-spacer") || target
-          : target;
-      const isTopSectionTarget =
-        target && typeof target.matches === "function" && target.matches("main section[id]");
       if (smoother) {
         if (typeof target === "number") {
           smoother.scrollTo(target, true);
           return;
         }
-        if (scrollAnchor && typeof scrollAnchor.getBoundingClientRect === "function") {
-          smoother.scrollTo(scrollAnchor, true, isTopSectionTarget ? "top 0px" : `top ${offset}px`);
+        if (target && typeof target.getBoundingClientRect === "function") {
+          smoother.scrollTo(target, true, `top ${offset}px`);
           return;
         }
       }
       if (typeof target === "number") {
         window.scrollTo({ top: target, behavior: "smooth" });
-      } else if (scrollAnchor && typeof scrollAnchor.scrollIntoView === "function") {
-        scrollAnchor.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (target && typeof target.scrollIntoView === "function") {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     };
 
@@ -129,131 +123,6 @@
         window.addEventListener("load", refreshSmoother, { once: true });
         if (document.fonts && document.fonts.ready) {
           document.fonts.ready.then(refreshSmoother).catch(() => {});
-        }
-      }
-    }
-
-    /* ----------------------------------------------------------------------
-       00B. GSAP Scroll .pin (Layered Smooth Pinning)
-       ---------------------------------------------------------------------- */
-    if (mainSectionHost && window.gsap && window.ScrollTrigger) {
-      const pinEnabled = mainSectionHost.dataset.pinEnabled !== "false";
-      const pinRespectReduced = mainSectionHost.dataset.pinRespectReducedMotion === "true";
-      const pinDisableMobile = mainSectionHost.dataset.pinDisableMobile === "true";
-      const parsedAnticipate = parseFloat(mainSectionHost.dataset.pinAnticipate || "");
-      const pinAnticipate =
-        Number.isFinite(parsedAnticipate) && parsedAnticipate >= 0 ? parsedAnticipate : 1;
-      const parsedScrub = parseFloat(mainSectionHost.dataset.pinScrub || "");
-      const pinScrub = Number.isFinite(parsedScrub) && parsedScrub >= 0 ? parsedScrub : 0.55;
-      const parsedScaleOut = parseFloat(mainSectionHost.dataset.pinScaleOut || "");
-      const pinScaleOut =
-        Number.isFinite(parsedScaleOut) && parsedScaleOut > 0.5 ? parsedScaleOut : 0.96;
-      const parsedOpacityOut = parseFloat(mainSectionHost.dataset.pinOpacityOut || "");
-      const pinOpacityOut =
-        Number.isFinite(parsedOpacityOut) && parsedOpacityOut >= 0 ? parsedOpacityOut : 0.45;
-      const parsedYOut = parseFloat(mainSectionHost.dataset.pinYOut || "");
-      const pinYOut = Number.isFinite(parsedYOut) ? parsedYOut : -4;
-
-      if (
-        pinEnabled &&
-        !(pinRespectReduced && prefersReducedMotion) &&
-        !(pinDisableMobile && isMobileViewport())
-      ) {
-        const gsap = window.gsap;
-        const ScrollTrigger = window.ScrollTrigger;
-        gsap.registerPlugin(ScrollTrigger);
-        ScrollTrigger.config({ ignoreMobileResize: true });
-
-        const allMainSections = Array.from(document.querySelectorAll("main section[id]"));
-        const pinPanels = Array.from(document.querySelectorAll("main section.pin"));
-
-        if (pinPanels.length > 0) {
-          scrollPinActive = true;
-          document.documentElement.classList.add("has-scroll-pin");
-
-          pinPanels.forEach((panel) => {
-            const sectionOrderIdx = allMainSections.indexOf(panel);
-            const nextPanel = sectionOrderIdx >= 0 ? allMainSections[sectionOrderIdx + 1] : null;
-            if (!nextPanel) return;
-
-            const layerZ = String(sectionOrderIdx + 1);
-            panel.style.zIndex = layerZ;
-
-            const syncSpacerZIndex = (self) => {
-              if (self && self.spacer) {
-                self.spacer.style.zIndex = layerZ;
-              }
-            };
-
-            const pinTrigger = ScrollTrigger.create({
-              id: `pin-${panel.id}`,
-              trigger: panel,
-              start: () =>
-                panel.offsetHeight <= (window.innerHeight || 0) + 2
-                  ? "top top"
-                  : "bottom bottom",
-              endTrigger: nextPanel,
-              end: "top top",
-              pin: true,
-              pinSpacing: false,
-              anticipatePin: pinAnticipate,
-              invalidateOnRefresh: true,
-              fastScrollEnd: true,
-              onRefresh: syncSpacerZIndex,
-              onToggle: (self) => {
-                panel.classList.toggle("is-pinned", self.isActive);
-                syncSpacerZIndex(self);
-              },
-            });
-            syncSpacerZIndex(pinTrigger);
-
-            const panelInner =
-              panel.querySelector(":scope > .container") || panel.firstElementChild;
-            if (panelInner) {
-              const mobilePin = isMobileViewport();
-              gsap.to(panelInner, {
-                scale: mobilePin ? 1 : pinScaleOut,
-                opacity: mobilePin ? 0.72 : pinOpacityOut,
-                yPercent: mobilePin ? 0 : pinYOut,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: nextPanel,
-                  start: "top bottom",
-                  end: "top top",
-                  scrub: pinScrub,
-                  invalidateOnRefresh: true,
-                },
-              });
-            }
-          });
-
-          const syncPinNavActive = (sectionId) => {
-            const href = `#${sectionId}`;
-            document
-              .querySelectorAll(".desktop-nav .nav-link, .drawer-nav .drawer-link")
-              .forEach((link) => {
-                link.classList.toggle("active", link.getAttribute("href") === href);
-              });
-          };
-
-          allMainSections.forEach((sec) => {
-            const spyTriggerEl = sec.closest(".pin-spacer") || sec;
-            ScrollTrigger.create({
-              trigger: spyTriggerEl,
-              start: "top 45%",
-              end: "bottom 45%",
-              invalidateOnRefresh: true,
-              onEnter: () => syncPinNavActive(sec.id),
-              onEnterBack: () => syncPinNavActive(sec.id),
-            });
-          });
-
-          if (!smoother) {
-            window.addEventListener("load", refreshSmoother, { once: true });
-            if (document.fonts && document.fonts.ready) {
-              document.fonts.ready.then(refreshSmoother).catch(() => {});
-            }
-          }
         }
       }
     }
@@ -999,7 +868,7 @@
       });
     }
 
-    if (!scrollPinActive && "IntersectionObserver" in window && sections.length > 0) {
+    if ("IntersectionObserver" in window && sections.length > 0) {
       const spyObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -1179,6 +1048,29 @@
       );
 
       menuCards.forEach((card) => menuCardObserver.observe(card));
+
+      if (window.ScrollTrigger && menuGrid) {
+        const revealPendingMenuCardsInView = () => {
+          const vh = window.innerHeight || 900;
+          const due = menuCards.filter((card) => {
+            if (card.hidden || !card.classList.contains("is-slide-pending")) return false;
+            const rect = card.getBoundingClientRect();
+            return rect.top <= vh + 60 && rect.bottom >= -40;
+          });
+          if (due.length > 0) {
+            due.forEach((card) => menuCardObserver && menuCardObserver.unobserve(card));
+            animateMenuCards(due);
+          }
+        };
+        window.ScrollTrigger.create({
+          trigger: menuGrid,
+          start: "top 95%",
+          end: "bottom top",
+          onEnter: revealPendingMenuCardsInView,
+          onEnterBack: revealPendingMenuCardsInView,
+          onUpdate: revealPendingMenuCardsInView,
+        });
+      }
     }
 
     let activeFilter = "all";
@@ -1237,6 +1129,18 @@
 
       refreshSmoother();
     };
+
+    if (menuGrid && "ResizeObserver" in window) {
+      let lastMenuGridHeight = menuGrid.offsetHeight;
+      const menuGridResizeObserver = new ResizeObserver(() => {
+        const nextHeight = menuGrid.offsetHeight;
+        if (Math.abs(nextHeight - lastMenuGridHeight) > 4) {
+          lastMenuGridHeight = nextHeight;
+          refreshSmoother();
+        }
+      });
+      menuGridResizeObserver.observe(menuGrid);
+    }
 
     filterButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2407,10 +2311,9 @@
           cachedDocHeight = smoothContent
             ? smoothContent.scrollHeight
             : document.documentElement.scrollHeight;
-          cachedSectionTops = chapters.map((ch) => {
-            const anchor = ch.section.closest(".pin-spacer") || ch.section;
-            return anchor.getBoundingClientRect().top + scrollY;
-          });
+          cachedSectionTops = chapters.map(
+            (ch) => ch.section.getBoundingClientRect().top + scrollY
+          );
         };
 
         measureSectionTops();

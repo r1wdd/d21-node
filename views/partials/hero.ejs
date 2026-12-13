@@ -1,7 +1,6 @@
 <%
   const magCfg = (site.ui && site.ui.magneticPull) || {};
   const smoothCfg = (site.ui && site.ui.scrollSmoother) || {};
-  const pinCfg = (site.ui && site.ui.scrollPin) || {};
   const smootherEnabled = smoothCfg.enabled !== false;
 %>
 <div
@@ -15,14 +14,6 @@
   <div id="smooth-content">
   <main
     id="main"
-    data-pin-enabled="<%= pinCfg.enabled !== false ? 'true' : 'false' %>"
-    data-pin-respect-reduced-motion="<%= pinCfg.respectReducedMotion ? 'true' : 'false' %>"
-    data-pin-disable-mobile="<%= pinCfg.disableOnMobile ? 'true' : 'false' %>"
-    data-pin-anticipate="<%= pinCfg.anticipatePin ?? 1 %>"
-    data-pin-scrub="<%= pinCfg.scrub ?? 0.55 %>"
-    data-pin-scale-out="<%= pinCfg.scaleOut ?? 0.96 %>"
-    data-pin-opacity-out="<%= pinCfg.opacityOut ?? 0.45 %>"
-    data-pin-y-out="<%= pinCfg.yOutPercent ?? -4 %>"
     data-magnetic-enabled="<%= magCfg.enabled !== false ? 'true' : 'false' %>"
     data-magnetic-respect-reduced-motion="<%= magCfg.respectReducedMotion ? 'true' : 'false' %>"
     data-magnetic-header-strength="<%= magCfg.headerStrength ?? 0.36 %>"
@@ -33,8 +24,8 @@
     data-magnetic-control-max-offset="<%= magCfg.controlMaxOffset ?? 10 %>"
   >
     <!-- Hero Section -->
-    <section id="hero" class="hero pin">
-      <div class="hero-bg" aria-hidden="true">
+    <section id="hero" class="hero">
+      <div class="hero-bg" aria-hidden="true" data-speed="0.88">
         <picture>
           <source srcset="<%= site.hero.background.avif %>" type="image/avif">
           <img src="<%= site.hero.background.fallback %>" alt="" class="hero-bg-img" fetchpriority="high">
@@ -101,7 +92,7 @@
           </div>
         </div>
 
-        <div class="hero-info-bar reveal">
+        <div class="hero-info-bar reveal" data-speed="1.04">
           <% site.hero.info.forEach(function (info) { %>
           <div class="hero-info-item">
             <div class="hero-info-icon" aria-hidden="true">

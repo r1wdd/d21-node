@@ -329,16 +329,6 @@ const site = {
       smoothTouch: 0.12,
       effects: true,
     },
-    scrollPin: {
-      enabled: true,
-      respectReducedMotion: false,
-      disableOnMobile: false,
-      anticipatePin: 1,
-      scrub: 0.55,
-      scaleOut: 0.96,
-      opacityOut: 0.45,
-      yOutPercent: -4,
-    },
   },
   whatsapp: { primary: WHATSAPP_PRIMARY, secondary: WHATSAPP_SECONDARY },
 };
