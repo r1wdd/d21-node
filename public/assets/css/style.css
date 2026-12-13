@@ -2949,75 +2949,68 @@ body.lightbox-open .story-morph-stage {
 }
 
 /* ==========================================================================
-   Animated Continuous Sections (GSAP Observer)
+   GSAP Scroll .pin — Layered Smooth Pinning
    ========================================================================== */
-html.has-continuous-sections,
-html.has-continuous-sections body {
-  height: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
-}
 
-html.has-continuous-sections #smooth-wrapper,
-html.has-continuous-sections #smooth-content,
-html.has-continuous-sections main {
-  height: 100%;
-  transform: none !important;
-}
-
-html.has-continuous-sections main > section[id] {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  overflow-y: auto;
-  overflow-x: clip;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
-  visibility: hidden;
-  z-index: 1;
+html.has-scroll-pin main section[id] {
+  position: relative;
   background-color: var(--bg-base);
-  will-change: transform, opacity;
 }
 
-html.has-continuous-sections main > section[id]:not(#hero) {
-  padding-top: calc(var(--header-height) + 2.5rem);
-  padding-bottom: 5.5rem;
-}
-
-html.has-continuous-sections main > section.section-elevated {
+html.has-scroll-pin main section.section-elevated,
+html.has-scroll-pin #menu,
+html.has-scroll-pin #gallery {
   background-color: var(--bg-elevated);
 }
 
-html.has-continuous-sections main > section.is-cs-active {
-  z-index: 2;
-  visibility: visible;
+html.has-scroll-pin main section.pin {
+  min-height: 100vh;
+  min-height: 100svh;
+  will-change: transform;
 }
 
-html.has-continuous-sections #contact > .site-footer {
-  margin-top: 3.5rem;
+html.has-scroll-pin main section.pin:not(#hero):not(#menu) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-html.has-continuous-sections #particle-float-field {
-  z-index: 3;
+html.has-scroll-pin main section[id]:not(#hero) {
+  border-top: 1px solid rgba(212, 168, 83, 0.22);
+  box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.58);
+}
+
+html.has-scroll-pin #hero { z-index: 1; }
+html.has-scroll-pin #menu { z-index: 2; }
+html.has-scroll-pin #specials { z-index: 3; }
+html.has-scroll-pin #takeaway { z-index: 4; }
+html.has-scroll-pin #gallery { z-index: 5; }
+html.has-scroll-pin #contact { z-index: 6; }
+
+html.has-scroll-pin .site-footer {
+  position: relative;
+  z-index: 7;
+  background-color: var(--bg-base);
+  border-top: 1px solid var(--border-subtle);
+}
+
+html.has-scroll-pin main section.pin > .container {
+  will-change: transform, opacity;
+}
+
+html.has-scroll-pin #particle-float-field {
+  z-index: 8;
   opacity: 0.72;
   mix-blend-mode: screen;
 }
 
-html.has-continuous-sections main > section[id]::-webkit-scrollbar {
-  width: 6px;
-}
+@media (max-width: 900px) {
+  html.has-scroll-pin main section.pin:not(#hero) {
+    min-height: 100svh;
+    justify-content: flex-start;
+  }
 
-html.has-continuous-sections main > section[id]::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-html.has-continuous-sections main > section[id]::-webkit-scrollbar-thumb {
-  background: rgba(212, 168, 83, 0.28);
-  border-radius: var(--radius-pill);
-}
-
-html.has-continuous-sections main > section[id]::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 168, 83, 0.5);
+  html.has-scroll-pin main section[id]:not(#hero) {
+    box-shadow: 0 -14px 32px rgba(0, 0, 0, 0.48);
+  }
 }

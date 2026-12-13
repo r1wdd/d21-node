@@ -17,7 +17,7 @@
     const isMobileViewport = () => window.innerWidth <= 900 || isCoarsePointer;
 
     /* ----------------------------------------------------------------------
-       00A. GSAP Continuous Sections (Observer) & ScrollSmoother
+       00A. GSAP ScrollSmoother
        ---------------------------------------------------------------------- */
     const mainSectionHost = document.getElementById("main");
     const smoothWrapper = document.getElementById("smooth-wrapper");
@@ -37,53 +37,11 @@
       }
     };
 
-    const csEnabled = Boolean(mainSectionHost && mainSectionHost.dataset.csEnabled !== "false");
-    const csRespectReduced = Boolean(
-      mainSectionHost && mainSectionHost.dataset.csRespectReducedMotion === "true"
-    );
-    const parsedCsDuration = parseFloat(
-      mainSectionHost ? mainSectionHost.dataset.csDuration || "" : ""
-    );
-    const csDuration =
-      Number.isFinite(parsedCsDuration) && parsedCsDuration > 0 ? parsedCsDuration : 1.05;
-    const parsedCsTolerance = parseFloat(
-      mainSectionHost ? mainSectionHost.dataset.csTolerance || "" : ""
-    );
-    const csTolerance =
-      Number.isFinite(parsedCsTolerance) && parsedCsTolerance > 0 ? parsedCsTolerance : 24;
-    const csWrapEnabled =
-      !mainSectionHost || mainSectionHost.dataset.csWrap !== "false";
-    const parsedCsEdgeThreshold = parseFloat(
-      mainSectionHost ? mainSectionHost.dataset.csEdgeThreshold || "" : ""
-    );
-    const csEdgeThreshold =
-      Number.isFinite(parsedCsEdgeThreshold) && parsedCsEdgeThreshold > 0
-        ? parsedCsEdgeThreshold
-        : 90;
+    let scrollPinActive = false;
+    let smootherRefreshTimer = null;
 
-    const csSections = Array.from(document.querySelectorAll("main > section[id]"));
-    const csActive = Boolean(
-      mainSectionHost &&
-        csSections.length > 1 &&
-        window.gsap &&
-        window.Observer &&
-        csEnabled &&
-        !(csRespectReduced && prefersReducedMotion)
-    );
-
-    let csIndex = 0;
-    let csAnimating = false;
-    let gotoContinuousSection = null;
-
-    const getActiveContinuousSection = () => (csActive ? csSections[csIndex] || null : null);
-
-    const getScrollY = () => {
-      if (csActive) {
-        const activeSec = csSections[csIndex];
-        return activeSec ? activeSec.scrollTop : 0;
-      }
-      return smoother ? smoother.scrollTop() : window.scrollY || window.pageYOffset || 0;
-    };
+    const getScrollY = () =>
+      smoother ? smoother.scrollTop() : window.scrollY || window.pageYOffset || 0;
 
     const setSmootherPaused = (paused) => {
       if (smoother && typeof smoother.paused === "function") {
@@ -92,297 +50,38 @@
     };
 
     const refreshSmoother = () => {
-      if (smoother && window.ScrollTrigger && typeof window.ScrollTrigger.refresh === "function") {
+      if (!window.ScrollTrigger || typeof window.ScrollTrigger.refresh !== "function") return;
+      clearTimeout(smootherRefreshTimer);
+      smootherRefreshTimer = setTimeout(() => {
         window.ScrollTrigger.refresh();
-      }
+      }, 70);
     };
 
     const scrollToTarget = (target, offset = 76) => {
-      if (csActive && gotoContinuousSection) {
-        if (typeof target === "number") {
-          gotoContinuousSection(0, -1, { resetScroll: true });
-          return;
-        }
-        if (target && typeof target.closest === "function") {
-          const targetSec = target.matches("main > section[id]")
-            ? target
-            : target.closest("main > section[id]");
-          const targetIdx = targetSec ? csSections.indexOf(targetSec) : -1;
-          if (targetIdx !== -1) {
-            if (targetIdx === csIndex) {
-              if (target === targetSec) {
-                targetSec.scrollTo({ top: 0, behavior: "smooth" });
-              } else {
-                target.scrollIntoView({ behavior: "smooth", block: "start" });
-              }
-            } else {
-              gotoContinuousSection(targetIdx, targetIdx > csIndex ? 1 : -1, {
-                resetScroll: true,
-              });
-            }
-            return;
-          }
-        }
-      }
+      const scrollAnchor =
+        target && typeof target.closest === "function"
+          ? target.closest(".pin-spacer") || target
+          : target;
+      const isTopSectionTarget =
+        target && typeof target.matches === "function" && target.matches("main section[id]");
       if (smoother) {
         if (typeof target === "number") {
           smoother.scrollTo(target, true);
           return;
         }
-        if (target && typeof target.getBoundingClientRect === "function") {
-          smoother.scrollTo(target, true, `top ${offset}px`);
+        if (scrollAnchor && typeof scrollAnchor.getBoundingClientRect === "function") {
+          smoother.scrollTo(scrollAnchor, true, isTopSectionTarget ? "top 0px" : `top ${offset}px`);
           return;
         }
       }
       if (typeof target === "number") {
         window.scrollTo({ top: target, behavior: "smooth" });
-      } else if (target && typeof target.scrollIntoView === "function") {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (scrollAnchor && typeof scrollAnchor.scrollIntoView === "function") {
+        scrollAnchor.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     };
 
-    if (csActive) {
-      const gsap = window.gsap;
-      gsap.registerPlugin(window.Observer);
-      document.documentElement.classList.add("has-continuous-sections");
-
-      const footerEl = document.querySelector(".site-footer");
-      const lastSection = csSections[csSections.length - 1];
-      if (footerEl && lastSection && footerEl.parentElement !== lastSection) {
-        lastSection.appendChild(footerEl);
-      }
-
-      csSections.forEach((sec, idx) => {
-        if (idx === 0) {
-          sec.classList.add("is-cs-active");
-          gsap.set(sec, { autoAlpha: 1, yPercent: 0, scale: 1, zIndex: 2 });
-        } else {
-          sec.classList.remove("is-cs-active");
-          gsap.set(sec, { autoAlpha: 0, yPercent: 0, scale: 1, zIndex: 1 });
-        }
-        sec.addEventListener("scroll", syncSmootherTicks, { passive: true });
-      });
-
-      const wrapCsIndex = gsap.utils.wrap(0, csSections.length);
-      let csEdgeAccum = 0;
-      let csEdgeDir = 0;
-      let csEdgeTimer = null;
-
-      const clearEdgeAccum = () => {
-        csEdgeAccum = 0;
-        csEdgeDir = 0;
-        clearTimeout(csEdgeTimer);
-      };
-
-      const syncNavLinksForSection = (sectionId) => {
-        const href = `#${sectionId}`;
-        document
-          .querySelectorAll(".desktop-nav .nav-link, .drawer-nav .drawer-link")
-          .forEach((link) => {
-            link.classList.toggle("active", link.getAttribute("href") === href);
-          });
-      };
-
-      gotoContinuousSection = (rawIndex, direction = 1, { resetScroll = true, immediate = false } = {}) => {
-        const nextIndex = csWrapEnabled
-          ? wrapCsIndex(rawIndex)
-          : Math.max(0, Math.min(csSections.length - 1, rawIndex));
-        if (csAnimating || nextIndex === csIndex) return;
-
-        clearEdgeAccum();
-        const prevSection = csSections[csIndex];
-        const nextSection = csSections[nextIndex];
-        const prevInner =
-          prevSection.querySelector(":scope > .container") || prevSection.firstElementChild;
-        const nextInner =
-          nextSection.querySelector(":scope > .container") || nextSection.firstElementChild;
-        const dFactor = direction === -1 ? -1 : 1;
-
-        if (resetScroll) {
-          nextSection.scrollTop = 0;
-        } else {
-          nextSection.scrollTop =
-            dFactor === 1
-              ? 0
-              : Math.max(0, nextSection.scrollHeight - nextSection.clientHeight);
-        }
-
-        csIndex = nextIndex;
-        nextSection.classList.add("is-cs-active");
-        syncNavLinksForSection(nextSection.id);
-
-        document.dispatchEvent(
-          new CustomEvent("d21:section-enter", {
-            detail: { id: nextSection.id, index: nextIndex, direction: dFactor, section: nextSection },
-          })
-        );
-
-        if (immediate) {
-          prevSection.classList.remove("is-cs-active");
-          gsap.set(prevSection, { autoAlpha: 0, zIndex: 1, clearProps: "transform" });
-          gsap.set(nextSection, { autoAlpha: 1, zIndex: 2, yPercent: 0, scale: 1 });
-          if (nextInner) gsap.set(nextInner, { clearProps: "transform,opacity" });
-          syncSmootherTicks();
-          return;
-        }
-
-        csAnimating = true;
-        gsap.set(prevSection, { zIndex: 1 });
-        gsap.set(nextSection, { zIndex: 2, autoAlpha: 1, yPercent: 100 * dFactor, scale: 1 });
-        if (nextInner) {
-          gsap.set(nextInner, { yPercent: -15 * dFactor, opacity: 0.45 });
-        }
-
-        const tl = gsap.timeline({
-          defaults: { duration: csDuration, ease: "power2.inOut" },
-          onComplete: () => {
-            prevSection.classList.remove("is-cs-active");
-            gsap.set(prevSection, { autoAlpha: 0, clearProps: "transform" });
-            gsap.set(nextSection, { clearProps: "transform" });
-            if (nextInner) {
-              gsap.set(nextInner, { clearProps: "transform,opacity" });
-            }
-            csAnimating = false;
-            syncSmootherTicks();
-          },
-        });
-
-        tl.to(prevSection, { yPercent: -20 * dFactor, scale: 0.94, autoAlpha: 0.2 }, 0).to(
-          nextSection,
-          { yPercent: 0 },
-          0
-        );
-        if (nextInner) {
-          tl.to(nextInner, { yPercent: 0, opacity: 1, ease: "power2.out" }, 0);
-        }
-        syncSmootherTicks();
-      };
-
-      const shouldIgnoreObserverEvent = (self) => {
-        if (csAnimating) return true;
-        if (
-          document.body.classList.contains("drawer-open") ||
-          document.body.classList.contains("lightbox-open")
-        ) {
-          return true;
-        }
-        const ev = self && self.event;
-        const target = ev && ev.target;
-        if (target && typeof target.closest === "function") {
-          if (target.closest("input, textarea, select, [contenteditable='true']")) {
-            return true;
-          }
-          if (
-            target.closest("#coverflow-gallery") &&
-            Math.abs(self.deltaX || 0) >= Math.abs(self.deltaY || 0)
-          ) {
-            return true;
-          }
-        }
-        return false;
-      };
-
-      const handleSectionIntent = (dir, self) => {
-        if (shouldIgnoreObserverEvent(self)) return;
-        const activeSec = csSections[csIndex];
-        if (!activeSec) return;
-
-        const maxScroll = Math.max(0, activeSec.scrollHeight - activeSec.clientHeight);
-        if (maxScroll <= 8) {
-          gotoContinuousSection(csIndex + dir, dir, { resetScroll: true });
-          return;
-        }
-
-        const atBottom = activeSec.scrollTop >= maxScroll - 6;
-        const atTop = activeSec.scrollTop <= 6;
-        const atBoundary = dir === 1 ? atBottom : atTop;
-
-        if (!atBoundary) {
-          clearEdgeAccum();
-          return;
-        }
-
-        const evType = self && self.event ? self.event.type : "";
-        const isTouchLike = evType.indexOf("touch") === 0 || evType.indexOf("pointer") === 0;
-        if (isTouchLike) {
-          gotoContinuousSection(csIndex + dir, dir, { resetScroll: dir === 1 });
-          return;
-        }
-
-        if (csEdgeDir !== dir) {
-          csEdgeDir = dir;
-          csEdgeAccum = 0;
-        }
-        csEdgeAccum += Math.max(28, Math.abs((self && self.deltaY) || 0));
-        clearTimeout(csEdgeTimer);
-        csEdgeTimer = setTimeout(clearEdgeAccum, 260);
-
-        if (csEdgeAccum >= csEdgeThreshold) {
-          gotoContinuousSection(csIndex + dir, dir, { resetScroll: dir === 1 });
-        }
-      };
-
-      window.Observer.create({
-        type: "wheel,touch,pointer",
-        wheelSpeed: -1,
-        tolerance: csTolerance,
-        preventDefault: false,
-        onDown: (self) => handleSectionIntent(-1, self),
-        onUp: (self) => handleSectionIntent(1, self),
-      });
-
-      document.addEventListener("keydown", (event) => {
-        if (
-          document.body.classList.contains("drawer-open") ||
-          document.body.classList.contains("lightbox-open")
-        ) {
-          return;
-        }
-        const activeEl = document.activeElement;
-        if (
-          activeEl &&
-          activeEl.closest(
-            "input, textarea, select, [contenteditable='true'], .specials-tab, #coverflow-gallery"
-          )
-        ) {
-          return;
-        }
-        const activeSec = csSections[csIndex];
-        if (!activeSec) return;
-        const maxScroll = Math.max(0, activeSec.scrollHeight - activeSec.clientHeight);
-
-        if (event.key === "ArrowDown" || event.key === "PageDown") {
-          if (maxScroll <= 8 || activeSec.scrollTop >= maxScroll - 8) {
-            event.preventDefault();
-            gotoContinuousSection(csIndex + 1, 1, { resetScroll: true });
-          }
-        } else if (event.key === "ArrowUp" || event.key === "PageUp") {
-          if (maxScroll <= 8 || activeSec.scrollTop <= 8) {
-            event.preventDefault();
-            gotoContinuousSection(csIndex - 1, -1, { resetScroll: false });
-          }
-        } else if (event.key === "Home") {
-          event.preventDefault();
-          gotoContinuousSection(0, -1, { resetScroll: true });
-        } else if (event.key === "End") {
-          event.preventDefault();
-          gotoContinuousSection(csSections.length - 1, 1, { resetScroll: true });
-        }
-      });
-
-      document.querySelectorAll('a[href^="#"]').forEach((link) => {
-        link.addEventListener("click", (event) => {
-          const href = link.getAttribute("href") || "";
-          if (href.length <= 1) return;
-          const target = document.getElementById(href.slice(1));
-          if (!target) return;
-          event.preventDefault();
-          scrollToTarget(target);
-        });
-      });
-
-      syncNavLinksForSection(csSections[0].id);
-    } else if (
+    if (
       smoothWrapper &&
       smoothContent &&
       window.gsap &&
@@ -400,6 +99,7 @@
 
       if (ssEnabled && !(ssRespectReduced && prefersReducedMotion)) {
         window.gsap.registerPlugin(window.ScrollTrigger, window.ScrollSmoother);
+        window.ScrollTrigger.config({ ignoreMobileResize: true });
         document.documentElement.classList.add("has-scroll-smoother");
 
         smoother = window.ScrollSmoother.create({
@@ -427,6 +127,134 @@
         });
 
         window.addEventListener("load", refreshSmoother, { once: true });
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(refreshSmoother).catch(() => {});
+        }
+      }
+    }
+
+    /* ----------------------------------------------------------------------
+       00B. GSAP Scroll .pin (Layered Smooth Pinning)
+       ---------------------------------------------------------------------- */
+    if (mainSectionHost && window.gsap && window.ScrollTrigger) {
+      const pinEnabled = mainSectionHost.dataset.pinEnabled !== "false";
+      const pinRespectReduced = mainSectionHost.dataset.pinRespectReducedMotion === "true";
+      const pinDisableMobile = mainSectionHost.dataset.pinDisableMobile === "true";
+      const parsedAnticipate = parseFloat(mainSectionHost.dataset.pinAnticipate || "");
+      const pinAnticipate =
+        Number.isFinite(parsedAnticipate) && parsedAnticipate >= 0 ? parsedAnticipate : 1;
+      const parsedScrub = parseFloat(mainSectionHost.dataset.pinScrub || "");
+      const pinScrub = Number.isFinite(parsedScrub) && parsedScrub >= 0 ? parsedScrub : 0.55;
+      const parsedScaleOut = parseFloat(mainSectionHost.dataset.pinScaleOut || "");
+      const pinScaleOut =
+        Number.isFinite(parsedScaleOut) && parsedScaleOut > 0.5 ? parsedScaleOut : 0.96;
+      const parsedOpacityOut = parseFloat(mainSectionHost.dataset.pinOpacityOut || "");
+      const pinOpacityOut =
+        Number.isFinite(parsedOpacityOut) && parsedOpacityOut >= 0 ? parsedOpacityOut : 0.45;
+      const parsedYOut = parseFloat(mainSectionHost.dataset.pinYOut || "");
+      const pinYOut = Number.isFinite(parsedYOut) ? parsedYOut : -4;
+
+      if (
+        pinEnabled &&
+        !(pinRespectReduced && prefersReducedMotion) &&
+        !(pinDisableMobile && isMobileViewport())
+      ) {
+        const gsap = window.gsap;
+        const ScrollTrigger = window.ScrollTrigger;
+        gsap.registerPlugin(ScrollTrigger);
+        ScrollTrigger.config({ ignoreMobileResize: true });
+
+        const allMainSections = Array.from(document.querySelectorAll("main section[id]"));
+        const pinPanels = Array.from(document.querySelectorAll("main section.pin"));
+
+        if (pinPanels.length > 0) {
+          scrollPinActive = true;
+          document.documentElement.classList.add("has-scroll-pin");
+
+          pinPanels.forEach((panel) => {
+            const sectionOrderIdx = allMainSections.indexOf(panel);
+            const nextPanel = sectionOrderIdx >= 0 ? allMainSections[sectionOrderIdx + 1] : null;
+            if (!nextPanel) return;
+
+            const layerZ = String(sectionOrderIdx + 1);
+            panel.style.zIndex = layerZ;
+
+            const syncSpacerZIndex = (self) => {
+              if (self && self.spacer) {
+                self.spacer.style.zIndex = layerZ;
+              }
+            };
+
+            const pinTrigger = ScrollTrigger.create({
+              id: `pin-${panel.id}`,
+              trigger: panel,
+              start: () =>
+                panel.offsetHeight <= (window.innerHeight || 0) + 2
+                  ? "top top"
+                  : "bottom bottom",
+              endTrigger: nextPanel,
+              end: "top top",
+              pin: true,
+              pinSpacing: false,
+              anticipatePin: pinAnticipate,
+              invalidateOnRefresh: true,
+              fastScrollEnd: true,
+              onRefresh: syncSpacerZIndex,
+              onToggle: (self) => {
+                panel.classList.toggle("is-pinned", self.isActive);
+                syncSpacerZIndex(self);
+              },
+            });
+            syncSpacerZIndex(pinTrigger);
+
+            const panelInner =
+              panel.querySelector(":scope > .container") || panel.firstElementChild;
+            if (panelInner) {
+              const mobilePin = isMobileViewport();
+              gsap.to(panelInner, {
+                scale: mobilePin ? 1 : pinScaleOut,
+                opacity: mobilePin ? 0.72 : pinOpacityOut,
+                yPercent: mobilePin ? 0 : pinYOut,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: nextPanel,
+                  start: "top bottom",
+                  end: "top top",
+                  scrub: pinScrub,
+                  invalidateOnRefresh: true,
+                },
+              });
+            }
+          });
+
+          const syncPinNavActive = (sectionId) => {
+            const href = `#${sectionId}`;
+            document
+              .querySelectorAll(".desktop-nav .nav-link, .drawer-nav .drawer-link")
+              .forEach((link) => {
+                link.classList.toggle("active", link.getAttribute("href") === href);
+              });
+          };
+
+          allMainSections.forEach((sec) => {
+            const spyTriggerEl = sec.closest(".pin-spacer") || sec;
+            ScrollTrigger.create({
+              trigger: spyTriggerEl,
+              start: "top 45%",
+              end: "bottom 45%",
+              invalidateOnRefresh: true,
+              onEnter: () => syncPinNavActive(sec.id),
+              onEnterBack: () => syncPinNavActive(sec.id),
+            });
+          });
+
+          if (!smoother) {
+            window.addEventListener("load", refreshSmoother, { once: true });
+            if (document.fonts && document.fonts.ready) {
+              document.fonts.ready.then(refreshSmoother).catch(() => {});
+            }
+          }
+        }
       }
     }
 
@@ -988,11 +816,7 @@
 
           window.gsap.ticker.add(renderParticles);
 
-          if (csActive) {
-            document.addEventListener("d21:section-enter", (event) => {
-              isInView = Boolean(event.detail && event.detail.id === "hero");
-            });
-          } else if ("IntersectionObserver" in window && heroSection) {
+          if ("IntersectionObserver" in window && heroSection) {
             const particleObserver = new IntersectionObserver(
               (entries) => {
                 entries.forEach((entry) => {
@@ -1144,8 +968,8 @@
 
     const handleScrollState = () => {
       const y = getScrollY();
-      const isScrolled = csActive ? csIndex > 0 || y > 40 : y > 40;
-      const isBackVisible = csActive ? csIndex > 0 || y > 220 : y > 320;
+      const isScrolled = y > 40;
+      const isBackVisible = y > 320;
       if (header && isScrolled !== lastScrolled) {
         lastScrolled = isScrolled;
         header.classList.toggle("is-scrolled", isScrolled);
@@ -1167,9 +991,6 @@
 
     window.addEventListener("scroll", scheduleHeaderScrollState, { passive: true });
     registerSmootherTick(scheduleHeaderScrollState);
-    if (csActive) {
-      document.addEventListener("d21:section-enter", scheduleHeaderScrollState);
-    }
     handleScrollState();
 
     if (backToTop) {
@@ -1178,7 +999,7 @@
       });
     }
 
-    if (!csActive && "IntersectionObserver" in window && sections.length > 0) {
+    if (!scrollPinActive && "IntersectionObserver" in window && sections.length > 0) {
       const spyObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -1358,21 +1179,6 @@
       );
 
       menuCards.forEach((card) => menuCardObserver.observe(card));
-
-      if (csActive) {
-        document.addEventListener("d21:section-enter", (event) => {
-          if (!event.detail || event.detail.id !== "menu") return;
-          setTimeout(() => {
-            const pendingVisible = menuCards.filter(
-              (card) => !card.hidden && card.classList.contains("is-slide-pending")
-            );
-            if (pendingVisible.length > 0) {
-              pendingVisible.forEach((card) => menuCardObserver.unobserve(card));
-              animateMenuCards(pendingVisible);
-            }
-          }, 220);
-        });
-      }
     }
 
     let activeFilter = "all";
@@ -1762,18 +1568,6 @@
             );
             dropObserver.observe(deliveryGrid);
           }
-
-          if (csActive) {
-            document.addEventListener("d21:section-enter", (event) => {
-              if (!event.detail || event.detail.id !== "takeaway") return;
-              const pendingDrops = gravityCards.filter((c) =>
-                c.classList.contains("is-drop-pending")
-              );
-              if (pendingDrops.length > 0) {
-                dropCards(pendingDrops, { compact: window.innerWidth <= 768 });
-              }
-            });
-          }
         } else {
           dropCards(gravityCards, { compact: window.innerWidth <= 768 });
         }
@@ -1891,7 +1685,7 @@
       const prevOffsets = new Array(total).fill(null);
       let userAutoplayOn = autoplayEnabled && !(respectReducedMotion && prefersReducedMotion);
       let isHovered = false;
-      let isInView = !csActive;
+      let isInView = true;
       let isDragging = false;
       let justDragged = false;
       let autoplayTimer = null;
@@ -2120,16 +1914,7 @@
 
       // Pause autoplay when gallery section is off-screen
       const gallerySection = document.getElementById("gallery");
-      if (csActive) {
-        document.addEventListener("d21:section-enter", (event) => {
-          isInView = Boolean(event.detail && event.detail.id === "gallery");
-          if (isInView && userAutoplayOn) {
-            startAutoplay();
-          } else {
-            syncAutoplayPlayback();
-          }
-        });
-      } else if ("IntersectionObserver" in window && gallerySection) {
+      if ("IntersectionObserver" in window && gallerySection) {
         const galleryObserver = new IntersectionObserver(
           (entries) => {
             entries.forEach((entry) => {
@@ -2294,13 +2079,7 @@
         lazyMap.appendChild(iframe);
       };
 
-      if (csActive) {
-        document.addEventListener("d21:section-enter", (event) => {
-          if (event.detail && event.detail.id === "contact") {
-            injectMap();
-          }
-        });
-      } else if ("IntersectionObserver" in window) {
+      if ("IntersectionObserver" in window) {
         const mapObserver = new IntersectionObserver(
           (entries, obs) => {
             entries.forEach((entry) => {
@@ -2333,16 +2112,7 @@
       (el) => !(storyEnabled && el.classList.contains("section-header"))
     );
 
-    if (csActive) {
-      document.addEventListener("d21:section-enter", (event) => {
-        const sec = event.detail && event.detail.section;
-        if (!sec) return;
-        sec.querySelectorAll(".reveal").forEach((el) => {
-          if (storyEnabled && el.classList.contains("section-header")) return;
-          el.classList.add("is-visible");
-        });
-      });
-    } else if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
       revealItems.forEach((el) => el.classList.add("is-visible"));
     } else {
       const revealObserver = new IntersectionObserver(
@@ -2583,7 +2353,7 @@
           });
 
           const children = Array.from(header.children);
-          if (!children.length || (!csActive && !("IntersectionObserver" in window))) {
+          if (!children.length || !("IntersectionObserver" in window)) {
             header.classList.add("is-visible");
             header.dataset.storyRevealed = "1";
             return;
@@ -2591,13 +2361,7 @@
           gsap.set(children, { y: 24, opacity: 0 });
         });
 
-        if (csActive) {
-          document.addEventListener("d21:section-enter", (event) => {
-            const sec = event.detail && event.detail.section;
-            if (!sec) return;
-            sec.querySelectorAll(".section-header").forEach(animateStoryHeader);
-          });
-        } else if ("IntersectionObserver" in window && sectionHeaders.length) {
+        if ("IntersectionObserver" in window && sectionHeaders.length) {
           const headerObserver = new IntersectionObserver(
             (entries, obs) => {
               entries.forEach((entry) => {
@@ -2634,34 +2398,19 @@
           }
         };
 
-        const csMorphVal = { t: 0 };
-        if (csActive) {
-          document.addEventListener("d21:section-enter", (event) => {
-            const targetIdx =
-              event.detail && typeof event.detail.index === "number" ? event.detail.index : csIndex;
-            gsap.to(csMorphVal, {
-              t: targetIdx,
-              duration: csDuration * 0.88,
-              ease: "power2.out",
-              overwrite: "auto",
-              onUpdate: () => applyMorphFloat(csMorphVal.t),
-            });
-          });
-        }
-
         let lastStoryWidth = window.innerWidth;
         let cachedSectionTops = [];
         let cachedDocHeight = 0;
 
         const measureSectionTops = () => {
-          if (csActive) return;
           const scrollY = getScrollY();
           cachedDocHeight = smoothContent
             ? smoothContent.scrollHeight
             : document.documentElement.scrollHeight;
-          cachedSectionTops = chapters.map(
-            (ch) => ch.section.getBoundingClientRect().top + scrollY
-          );
+          cachedSectionTops = chapters.map((ch) => {
+            const anchor = ch.section.closest(".pin-spacer") || ch.section;
+            return anchor.getBoundingClientRect().top + scrollY;
+          });
         };
 
         measureSectionTops();
@@ -2669,55 +2418,6 @@
         const updateStory = () => {
           const isDesktopStory = window.innerWidth >= 1320;
           const mobileNoParallax = isMobileViewport();
-
-          if (csActive) {
-            const activeSec = getActiveContinuousSection();
-            const activeTop = activeSec ? activeSec.scrollTop : 0;
-            const maxSecScroll = activeSec
-              ? Math.max(0, activeSec.scrollHeight - activeSec.clientHeight)
-              : 0;
-            const innerRatio =
-              maxSecScroll > 8 ? Math.min(1, Math.max(0, activeTop / maxSecScroll)) : 0;
-            const spanCount = Math.max(1, chapters.length - 1);
-            const progress = Math.min(
-              1,
-              Math.max(0, (csIndex + innerRatio * 0.85) / spanCount)
-            );
-
-            if (setProgressScale) setProgressScale(progress);
-            if (isDesktopStory && drawEnabled && globalDrawPaths.length) {
-              globalDrawPaths.forEach(({ len, setOffset }) => {
-                setOffset(len * (1 - progress));
-              });
-            }
-
-            if (drawEnabled && flourishGroups.length && activeSec) {
-              flourishGroups.forEach(({ header, entries }) => {
-                if (!entries.length) return;
-                if (activeSec.contains(header)) {
-                  const winHeight = window.innerHeight || 1;
-                  const rect = header.getBoundingClientRect();
-                  const drawRatio =
-                    maxSecScroll <= 8
-                      ? 1
-                      : Math.min(1, Math.max(0, (winHeight * 0.94 - rect.top) / (winHeight * 0.54)));
-                  entries.forEach(({ len, setOffset }) => {
-                    setOffset(len * (1 - Math.max(0.45, drawRatio)));
-                  });
-                } else {
-                  entries.forEach(({ len, setOffset }) => {
-                    setOffset(len);
-                  });
-                }
-              });
-            }
-
-            if (storyPill) {
-              storyPill.classList.toggle("is-visible", csIndex > 0 || activeTop > 40);
-            }
-            setActiveChapter(csIndex, activeChapterIdx !== -1);
-            return;
-          }
 
           const docHeight = smoothContent
             ? smoothContent.scrollHeight
@@ -2838,22 +2538,12 @@
         window.addEventListener("scroll", scheduleStoryUpdate, { passive: true });
         window.addEventListener("resize", refreshDrawLengths, { passive: true });
         registerSmootherTick(scheduleStoryUpdate);
-        if (csActive) {
-          document.addEventListener("d21:section-enter", scheduleStoryUpdate);
-        }
 
         if (storyPill) {
           storyPill.addEventListener("click", () => {
             const targetId = storyPill.dataset.nextChapter;
             const targetSection = targetId ? document.getElementById(targetId) : null;
             if (targetSection) {
-              if (csActive && gotoContinuousSection) {
-                const nextIdx = csSections.indexOf(targetSection);
-                if (nextIdx !== -1) {
-                  gotoContinuousSection(nextIdx, 1, { resetScroll: true });
-                  return;
-                }
-              }
               scrollToTarget(targetSection);
             }
           });
