@@ -1766,27 +1766,6 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
   outline-offset: 4px;
 }
 
-.coverflow-stage::before,
-.coverflow-stage::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: clamp(32px, 8vw, 96px);
-  pointer-events: none;
-  z-index: 35;
-}
-
-.coverflow-stage::before {
-  left: 0;
-  background: linear-gradient(90deg, rgba(12, 11, 9, 0.92) 0%, transparent 100%);
-}
-
-.coverflow-stage::after {
-  right: 0;
-  background: linear-gradient(270deg, rgba(12, 11, 9, 0.92) 0%, transparent 100%);
-}
-
 .coverflow-track {
   position: relative;
   width: 100%;
