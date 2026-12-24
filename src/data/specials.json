@@ -73,7 +73,7 @@
     },
     "image": {
       "avif": "assets/img/menu/pps.avif",
-      "fallback": "assets/img/menu/pps.png",
+      "fallback": "assets/img/menu/pps.jpg",
       "alt": "Pepes Ikan Tulang Lunak",
       "width": 240,
       "height": 240
