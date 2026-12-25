@@ -251,3 +251,34 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
   .menu-card { box-shadow: 4px 4px 0 var(--ink); }
   .hero-info-bar { box-shadow: 6px 6px 0 var(--ink); }
 }
+
+/* ---------- Contrast fixes from visual check ---------- */
+.site-header.is-scrolled {
+  background-color: rgba(255, 246, 233, 0.96);
+  border-bottom: 2px solid var(--ink);
+  box-shadow: 0 6px 0 rgba(33, 26, 18, 0.12);
+}
+.hero-location-tag { background: var(--turmeric); color: var(--ink); }
+.hero-overlay {
+  background: linear-gradient(100deg, rgba(255, 246, 233, 0.94) 26%, rgba(255, 246, 233, 0.58) 55%, rgba(255, 237, 211, 0.08) 100%) !important;
+}
+/* Particle title reads as dots on cream — use the real title instead */
+.hero-particle-canvas { display: none !important; }
+.hero-title-fallback { opacity: 1 !important; visibility: visible !important; }
+
+#specials { background: var(--leaf-deep); }
+#specials .section-title, #specials .section-subtitle { color: #fff6e9; }
+#specials .section-eyebrow { color: var(--turmeric); }
+
+#gallery .coverflow-caption,
+#gallery .coverflow-counter,
+#gallery .coverflow-hint,
+#gallery .coverflow-autoplay-btn { color: #fff6e9; }
+#gallery .coverflow-counter { background: rgba(255, 246, 233, 0.14); border-color: rgba(255, 246, 233, 0.5); }
+#gallery .coverflow-nav {
+  background: #fff6e9;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+#gallery .coverflow-card-label { color: #fff6e9; }
