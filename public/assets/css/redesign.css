@@ -460,3 +460,6 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 
 /* Hero subtitle pure black per request */
 .hero-subtitle, .hero-subtitle .scramble-revealed { color: #000; }
+
+/* Footer background matches other sections (cream), not yellow */
+.site-footer { background: var(--bg-primary, #fff6e9); }
