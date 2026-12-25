@@ -361,3 +361,8 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
   .specials-panel { grid-template-columns: 1fr; gap: 1.6rem; }
   .specials-visual { padding: 1.8rem 1.2rem 2.2rem; }
 }
+
+/* Best Seller panel card is cream — its text must be ink, not cream */
+.specials-title { color: var(--ink); }
+.specials-kicker { color: var(--gold); }
+.specials-lead, .specials-body { color: var(--text-secondary); }
