@@ -579,3 +579,6 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
   font-weight: 700;
 }
+
+/* Dot grid background removed */
+body { background-image: none; }
