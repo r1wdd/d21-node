@@ -597,3 +597,13 @@ body { background-image: none; }
 .filter-pill, .btn-outline, .hero-info-bar, .menu-search-wrap {
   background-color: #ECE7DD;
 }
+
+/* Best Seller & Gallery background sage #7F9C86 */
+#specials, #gallery { background: #7F9C86; }
+#specials .section-title, #gallery .section-title,
+#specials .section-subtitle, #gallery .section-subtitle { color: var(--ink); }
+#specials .section-eyebrow, #gallery .section-eyebrow { color: var(--gold-light); }
+#gallery .coverflow-caption, #gallery .coverflow-counter,
+#gallery .coverflow-hint, #gallery .coverflow-autoplay-btn,
+#gallery .coverflow-card-label { color: var(--ink); }
+#gallery .coverflow-counter { background: rgba(255, 246, 233, 0.55); border-color: var(--ink); }
