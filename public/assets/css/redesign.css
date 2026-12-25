@@ -570,3 +570,12 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 @media (min-width: 901px) {
   .specials-panel { grid-template-columns: minmax(0, 1fr) 240px; }
 }
+
+/* Best Seller non-active tabs cream */
+.specials-tab:not(.is-active) {
+  background: #fff6e9;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+  font-weight: 700;
+}
