@@ -622,7 +622,7 @@ body { background-image: none; }
 /* Story flourish: visible on cream (was thin gold) */
 .story-draw-flourish { max-width: 280px; height: 28px; }
 .story-draw-flourish .js-story-draw-path {
-  stroke: var(--chili-dark);
+  stroke: #b92c1f;
   stroke-width: 2.6;
   filter: none;
 }
@@ -637,11 +637,11 @@ body { background-image: none; }
 
 /* Footer social buttons: chili red */
 .footer-social .social-btn {
-  background: var(--chili);
+  background: #d93a2b;
   color: #fff6e9;
   border-color: var(--ink);
 }
 .footer-social .social-btn:hover {
-  background: var(--chili-dark);
+  background: #b92c1f;
   color: #fff6e9;
 }
