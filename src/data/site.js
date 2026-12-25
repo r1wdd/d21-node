@@ -66,7 +66,7 @@ const site = {
         "Hidangan Rumah dengan kebahagiaan. Masakan rumahan segar setiap hari — dari ayam geprek pedas mantap, soto hangat, hingga tumisan pilihan untuk santap harian maupun acara spesial.",
       ],
     },
-    background: { avif: "assets/img/hero-bg.avif", fallback: "assets/img/hero-bg.jpg" },
+    background: { webp: "assets/img/hero-bg.webp", fallback: "assets/img/hero-bg.jpg" },
     info: [
       { icon: "clock", label: "Jam Operasional", value: "Ahad – Sabtu · 07:00 – 17:00 WIB" },
       { icon: "pin", label: "Alamat Warung", value: "Jl. Sukaati Permai 2 No. 2, Bandung" },
