@@ -447,3 +447,13 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
   color: transparent;
   -webkit-text-stroke: 2px rgba(33, 26, 18, 0.55);
 }
+
+/* ---------- Hero subtitle readable on desktop ---------- */
+.hero-subtitle {
+  color: #2b2118;
+  font-weight: 600;
+  line-height: 1.65;
+  text-shadow: 0 1px 0 rgba(255, 246, 233, 0.9), 0 0 18px rgba(255, 246, 233, 0.85);
+}
+.hero-subtitle .scramble-char { color: var(--gold); opacity: 1; }
+.hero-subtitle .scramble-revealed { color: #2b2118; }
