@@ -1472,6 +1472,16 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
   color: var(--text-primary);
 }
 
+.delivery-card.is-drop-pending {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.delivery-card.is-dropping {
+  will-change: transform, opacity;
+  transition: none;
+}
+
 .delivery-card--shopee { --platform-color: #ee4d2d; }
 .delivery-card--gofood { --platform-color: #00aa13; }
 .delivery-card--grabfood { --platform-color: #00b14f; }
@@ -2544,6 +2554,23 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
 }
 
 @media (max-width: 768px) {
+  /* All decorative effects are desktop-only: kill CSS loops and
+     show reveal blocks immediately on mobile. */
+  .btn-shimmer::before,
+  .status-dot,
+  .coverflow-autoplay-fill {
+    animation: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .story-progress,
+  .story-pill,
+  .story-rail {
+    display: none !important;
+  }
   /* Native anchor scroll (no ScrollSmoother on mobile) needs header offset */
   section[id] {
     scroll-margin-top: 76px;

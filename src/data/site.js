@@ -221,7 +221,7 @@ const site = {
       enabled: true,
       respectReducedMotion: false,
       count: 68,
-      mobileCount: 20,
+      mobileCount: 36,
       speed: 0.42,
       connectDistance: 125,
       pointerRadius: 150,
@@ -240,6 +240,14 @@ const site = {
       tabFlipDuration: 0.56,
       cardFlipDuration: 0.72,
       flipOnHover: true,
+    },
+    gravityCardDrop: {
+      enabled: true,
+      respectReducedMotion: false,
+      dropHeight: 190,
+      duration: 1.05,
+      stagger: 0.14,
+      maxTilt: 7,
     },
     scrollStoryteller: {
       enabled: true,

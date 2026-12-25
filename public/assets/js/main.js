@@ -15,6 +15,10 @@
     const isCoarsePointer =
       Boolean(window.matchMedia) && window.matchMedia("(pointer: coarse)").matches;
     const isMobileViewport = () => window.innerWidth <= 900 || isCoarsePointer;
+    // All decorative effects are desktop-only (>768px). Mobile gets a
+    // plain, native-scroll page: no smoother, particles, storyteller,
+    // fade-ins, flips, autoplay, scramble, magnetic, or gravity drop.
+    const effectsEnabled = window.innerWidth > 768;
 
     /* ----------------------------------------------------------------------
        00A. GSAP ScrollSmoother
@@ -150,9 +154,13 @@
 
       const fadeMM = window.gsap.matchMedia();
       fadeMM.add(
-        { reduceMotion: "(prefers-reduced-motion: reduce)" },
+        {
+          isDesktop: "(min-width: 769px)",
+          reduceMotion: "(prefers-reduced-motion: reduce)",
+        },
         (context) => {
-          if (context.conditions.reduceMotion) return undefined;
+          if (!context.conditions.isDesktop || context.conditions.reduceMotion)
+            return undefined;
           const gsap = window.gsap;
           const ctx = gsap.context(() => {
             /* 1. Hero — immediate staggered entrance on load.
@@ -193,7 +201,7 @@
               });
 
             /* 3. Card grids — batched stagger as they enter. */
-            ScrollTrigger.batch(".delivery-card, .contact-card", {
+            ScrollTrigger.batch(".contact-card", {
               start: "top 85%",
               once: true,
               onEnter: (batch) =>
@@ -488,7 +496,7 @@
     const particleAccentEl = particleTitle ? particleTitle.querySelector(".hero-title-accent") : null;
     const heroSection = document.getElementById("hero");
 
-    if (particleTitle && particleCanvas && particlePrimaryEl && particleAccentEl && window.gsap) {
+    if (effectsEnabled && particleTitle && particleCanvas && particlePrimaryEl && particleAccentEl && window.gsap) {
       const respectParticleReducedMotion = particleTitle.dataset.particleRespectReducedMotion === "true";
 
       if (!(respectParticleReducedMotion && prefersReducedMotion)) {
@@ -820,7 +828,7 @@
        ---------------------------------------------------------------------- */
     const scrambleEls = Array.from(document.querySelectorAll(".js-scramble-text"));
 
-    if (scrambleEls.length > 0 && window.gsap && window.ScrambleTextPlugin) {
+    if (effectsEnabled && scrambleEls.length > 0 && window.gsap && window.ScrambleTextPlugin) {
       window.gsap.registerPlugin(window.ScrambleTextPlugin);
 
       scrambleEls.forEach((el) => {
@@ -1079,7 +1087,7 @@
     const baseY = Number.isFinite(parsedStaggerY) ? parsedStaggerY : 22;
 
     const staggerActive = Boolean(
-      menuGrid && window.gsap && staggerEnabled && !(staggerRespectReduced && prefersReducedMotion)
+      effectsEnabled && menuGrid && window.gsap && staggerEnabled && !(staggerRespectReduced && prefersReducedMotion)
     );
 
     const animateMenuCards = (
@@ -1284,7 +1292,7 @@
     const flipOnHover = !specialsPanelsBox || specialsPanelsBox.dataset.flipOnHover !== "false";
 
     const flipActive = Boolean(
-      specialsPanelsBox && window.gsap && flipEnabled && !(flipRespectReduced && prefersReducedMotion)
+      effectsEnabled && specialsPanelsBox && window.gsap && flipEnabled && !(flipRespectReduced && prefersReducedMotion)
     );
 
     const setCardFlipped = (card, flipped, { immediate = false } = {}) => {
@@ -1456,6 +1464,157 @@
     });
 
     /* ----------------------------------------------------------------------
+       5B. Takeaway GSAP Gravity Card Drop
+       ---------------------------------------------------------------------- */
+    const deliveryGrid = document.getElementById("delivery-grid");
+    const gravityCards = Array.from(document.querySelectorAll("#delivery-grid .js-gravity-card"));
+
+    if (effectsEnabled && deliveryGrid && gravityCards.length > 0 && window.gsap) {
+      const dropEnabled = deliveryGrid.dataset.dropEnabled !== "false";
+      const dropRespectReduced = deliveryGrid.dataset.dropRespectReducedMotion === "true";
+      const parsedHeight = parseFloat(deliveryGrid.dataset.dropHeight || "");
+      const dropHeight = Number.isFinite(parsedHeight) && parsedHeight > 0 ? parsedHeight : 190;
+      const parsedDuration = parseFloat(deliveryGrid.dataset.dropDuration || "");
+      const dropDuration = Number.isFinite(parsedDuration) && parsedDuration > 0 ? parsedDuration : 1.05;
+      const parsedStagger = parseFloat(deliveryGrid.dataset.dropStagger || "");
+      const dropStagger = Number.isFinite(parsedStagger) && parsedStagger >= 0 ? parsedStagger : 0.14;
+      const parsedTilt = parseFloat(deliveryGrid.dataset.dropMaxTilt || "");
+      const maxTilt = Number.isFinite(parsedTilt) && parsedTilt >= 0 ? parsedTilt : 7;
+
+      const gravityActive = Boolean(dropEnabled && !(dropRespectReduced && prefersReducedMotion));
+
+      if (gravityActive) {
+        const tilts = [-maxTilt, maxTilt * 0.8, -maxTilt * 0.7, maxTilt * 0.9];
+
+        const dropCards = (cardsToDrop, { compact = false } = {}) => {
+          if (!cardsToDrop.length) return;
+          const effectiveHeight = compact ? Math.min(dropHeight, 68) : dropHeight;
+          const effectiveTilt = compact ? Math.min(maxTilt, 3) : maxTilt;
+          const effectiveDuration = compact ? Math.min(dropDuration, 0.78) : dropDuration;
+          const effectiveStagger = compact ? Math.min(dropStagger, 0.08) : dropStagger;
+          const compactTilts = [
+            -effectiveTilt,
+            effectiveTilt * 0.8,
+            -effectiveTilt * 0.7,
+            effectiveTilt * 0.9,
+          ];
+
+          cardsToDrop.forEach((c) => {
+            c.classList.remove("is-drop-pending");
+            c.classList.add("is-dropping");
+          });
+          window.gsap.killTweensOf(cardsToDrop);
+
+          window.gsap.set(cardsToDrop, {
+            autoAlpha: 0,
+            y: (i, target) => {
+              const idx = Number(target.dataset.dropIndex ?? i);
+              return -(effectiveHeight + (idx % 2) * (compact ? 14 : 35));
+            },
+            rotation: (i, target) => {
+              const idx = Number(target.dataset.dropIndex ?? i);
+              return compactTilts[idx % compactTilts.length];
+            },
+            scale: 0.92,
+            transformOrigin: "50% 80%",
+            force3D: true,
+          });
+
+          const dropTl = window.gsap.timeline({
+            onComplete: () => {
+              cardsToDrop.forEach((c) => c.classList.remove("is-dropping"));
+              window.gsap.set(cardsToDrop, {
+                clearProps: "transform,opacity,visibility,transformOrigin",
+              });
+            },
+          });
+
+          dropTl
+            .to(cardsToDrop, { autoAlpha: 1, duration: 0.22, stagger: effectiveStagger, ease: "power1.out" }, 0)
+            .to(cardsToDrop, { y: 0, duration: effectiveDuration, stagger: effectiveStagger, ease: "bounce.out" }, 0)
+            .to(
+              cardsToDrop,
+              {
+                rotation: 0,
+                scale: 1,
+                duration: effectiveDuration * 0.92,
+                stagger: effectiveStagger,
+                ease: "elastic.out(1, 0.55)",
+              },
+              0.12
+            );
+        };
+
+        if ("IntersectionObserver" in window) {
+          gravityCards.forEach((c) => c.classList.add("is-drop-pending"));
+
+          if (window.innerWidth <= 768) {
+            const mobileDropObserver = new IntersectionObserver(
+              (entries, obs) => {
+                const batch = [];
+                entries.forEach((entry) => {
+                  if (!entry.isIntersecting) return;
+                  obs.unobserve(entry.target);
+                  batch.push(entry.target);
+                });
+                if (batch.length) {
+                  batch.sort(
+                    (a, b) => Number(a.dataset.dropIndex || 0) - Number(b.dataset.dropIndex || 0)
+                  );
+                  dropCards(batch, { compact: true });
+                }
+              },
+              { threshold: 0.06, rootMargin: "0px 0px 24px 0px" }
+            );
+            gravityCards.forEach((card) => mobileDropObserver.observe(card));
+          } else {
+            const dropObserver = new IntersectionObserver(
+              (entries, obs) => {
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    obs.unobserve(deliveryGrid);
+                    dropCards(gravityCards, { compact: false });
+                  }
+                });
+              },
+              { threshold: 0.15 }
+            );
+            dropObserver.observe(deliveryGrid);
+          }
+        } else {
+          dropCards(gravityCards, { compact: window.innerWidth <= 768 });
+        }
+
+        gravityCards.forEach((card, idx) => {
+          card.addEventListener("click", (event) => {
+            if (event.target.closest("a")) return;
+            card.classList.add("is-dropping");
+            window.gsap.killTweensOf(card);
+
+            const hopTl = window.gsap.timeline({
+              onComplete: () => {
+                card.classList.remove("is-dropping");
+                window.gsap.set(card, { clearProps: "transform,transformOrigin" });
+              },
+            });
+
+            hopTl
+              .to(card, {
+                y: -34,
+                rotation: idx % 2 === 0 ? -3.5 : 3.5,
+                scale: 1.02,
+                duration: 0.16,
+                ease: "power2.out",
+                force3D: true,
+              })
+              .to(card, { y: 0, duration: 0.68, ease: "bounce.out", force3D: true })
+              .to(card, { rotation: 0, scale: 1, duration: 0.55, ease: "elastic.out(1, 0.5)", force3D: true }, 0.18);
+          });
+        });
+      }
+    }
+
+    /* ----------------------------------------------------------------------
        6. GSAP 3D Coverflow Gallery Carousel & Lightbox Modal
        ---------------------------------------------------------------------- */
     const coverflowEl = document.getElementById("coverflow-gallery");
@@ -1537,7 +1696,7 @@
       const respectReducedMotion = coverflowEl.dataset.coverflowRespectReducedMotion === "true";
 
       const prevOffsets = new Array(total).fill(null);
-      let userAutoplayOn = autoplayEnabled && !(respectReducedMotion && prefersReducedMotion);
+      let userAutoplayOn = effectsEnabled && autoplayEnabled && !(respectReducedMotion && prefersReducedMotion);
       let isHovered = false;
       let isInView = true;
       let isDragging = false;
@@ -1956,6 +2115,7 @@
       storyProgressEl && storyProgressEl.dataset.storyRespectReducedMotion === "true"
     );
     const storyEnabled = Boolean(
+      effectsEnabled &&
       storyProgressEl &&
       storyProgressEl.dataset.storyEnabled !== "false" &&
       !(storyRespectReduced && prefersReducedMotion) &&
@@ -1966,7 +2126,7 @@
       (el) => !(storyEnabled && el.classList.contains("section-header"))
     );
 
-    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+    if (!effectsEnabled || prefersReducedMotion || !("IntersectionObserver" in window)) {
       revealItems.forEach((el) => el.classList.add("is-visible"));
     } else {
       const revealObserver = new IntersectionObserver(
@@ -1987,7 +2147,7 @@
        8. GSAP Full Narrative Scroll Storyteller
           (Drawings Draw + Shapes Morph)
        ---------------------------------------------------------------------- */
-    if (storyProgressEl) {
+    if (effectsEnabled && storyProgressEl) {
       const STORY_SHAPES = {
         flame:
           "M 50 8 C 56 20 63 26 70 36 C 77 46 80 54 79 64 C 78 74 71 82 62 86 C 56 89 53 90 50 90 C 47 90 44 89 38 86 C 29 82 22 74 21 64 C 20 54 23 46 30 36 C 37 26 44 20 50 8 Z",
@@ -2443,6 +2603,7 @@
         Number.isFinite(parsedControlMax) && parsedControlMax > 0 ? parsedControlMax : 10;
 
       const magneticActive = Boolean(
+        effectsEnabled &&
         magEnabled && !(magRespectReduced && prefersReducedMotion)
       );
 
