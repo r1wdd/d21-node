@@ -463,3 +463,6 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 
 /* Footer background matches other sections (cream), not yellow */
 .site-footer { background: var(--bg-primary, #fff6e9); }
+
+/* Footer giant outline word removed per request */
+.footer-giant-word { display: none !important; }
