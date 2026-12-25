@@ -405,3 +405,23 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
   .specials-panel-actions { margin-top: 1.8rem; }
   .specials-visual { align-self: center; }
 }
+
+/* ---------- Mobile: button text readable before any touch/hover ---------- */
+@media (max-width: 900px) {
+  .specials-tab {
+    background: #fff6e9;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+    font-weight: 700;
+    opacity: 1;
+  }
+  .specials-tab.is-active { background: var(--turmeric); color: var(--ink); }
+  .filter-pill { background: #fffdf8; color: var(--ink); opacity: 1; }
+  .filter-pill.is-active, .filter-pill[aria-pressed="true"] { background: var(--turmeric); color: var(--ink); }
+  .btn-outline { background: #fffdf8; color: var(--ink); }
+  .btn-gold { background: var(--gold); color: #fff6e9; }
+  .menu-card-action { background: var(--gold); color: #fff6e9; }
+  .delivery-btn, .contact-links a, .specials-flip-back-cta { color: var(--ink); }
+  .coverflow-nav { background: #fff6e9; color: var(--ink); }
+}
