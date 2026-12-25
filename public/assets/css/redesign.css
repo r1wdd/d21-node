@@ -366,3 +366,42 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 .specials-title { color: var(--ink); }
 .specials-kicker { color: var(--gold); }
 .specials-lead, .specials-body { color: var(--text-secondary); }
+
+/* ---------- Best Seller desktop: description column placement ---------- */
+@media (min-width: 901px) {
+  .specials-layout { grid-template-columns: 240px minmax(0, 1fr); gap: 1.6rem; }
+  .specials-panels {
+    border: 2px solid var(--ink);
+    border-radius: 32px;
+    box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.45);
+    padding: 2.6rem 2.8rem;
+  }
+  .specials-panel {
+    grid-template-columns: minmax(0, 1fr) 370px;
+    gap: 2.6rem;
+    align-items: stretch;
+  }
+  .specials-panel > div:first-child {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-self: stretch;
+    max-width: 40ch;
+    padding: 0.6rem 0;
+  }
+  .specials-kicker { margin-bottom: 0.7rem; }
+  .specials-title { font-size: clamp(2rem, 3vw, 2.7rem); line-height: 1.05; margin-bottom: 1rem; }
+  .specials-lead {
+    color: var(--gold);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.05rem;
+    line-height: 1.55;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px dashed rgba(33, 26, 18, 0.25);
+  }
+  .specials-body { line-height: 1.8; margin-bottom: 0; }
+  .specials-panel-actions { margin-top: 1.8rem; }
+  .specials-visual { align-self: center; }
+}
