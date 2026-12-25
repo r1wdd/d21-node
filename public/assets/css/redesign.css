@@ -607,3 +607,7 @@ body { background-image: none; }
 #gallery .coverflow-hint, #gallery .coverflow-autoplay-btn,
 #gallery .coverflow-card-label { color: var(--ink); }
 #gallery .coverflow-counter { background: rgba(255, 246, 233, 0.55); border-color: var(--ink); }
+
+/* Hero info bar text black */
+.hero-info-bar, .hero-info-value { color: #000; }
+.hero-info-label { color: var(--gold-light); }
