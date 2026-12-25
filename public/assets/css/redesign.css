@@ -540,3 +540,8 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 
 /* Footer: no leftover empty space */
 .site-footer { padding: 3rem 0 2.25rem; }
+
+/* Hero subtitle green on desktop */
+@media (min-width: 769px) {
+  .hero-subtitle, .hero-subtitle .scramble-revealed { color: var(--leaf-deep); }
+}
