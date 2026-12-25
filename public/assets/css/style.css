@@ -730,8 +730,6 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
 .hero-bg-img {
   transform: scale(1.12);
   transform-origin: center;
-  /* ScrollTrigger parallax (main.js 00B) animates transform only */
-  will-change: transform;
 }
 
 .hero-overlay {
