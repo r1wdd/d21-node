@@ -1472,16 +1472,6 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
   color: var(--text-primary);
 }
 
-.delivery-card.is-drop-pending {
-  opacity: 0;
-  visibility: hidden;
-}
-
-.delivery-card.is-dropping {
-  will-change: transform, opacity;
-  transition: none;
-}
-
 .delivery-card--shopee { --platform-color: #ee4d2d; }
 .delivery-card--gofood { --platform-color: #00aa13; }
 .delivery-card--grabfood { --platform-color: #00b14f; }

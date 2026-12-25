@@ -241,14 +241,6 @@ const site = {
       cardFlipDuration: 0.72,
       flipOnHover: true,
     },
-    gravityCardDrop: {
-      enabled: true,
-      respectReducedMotion: false,
-      dropHeight: 190,
-      duration: 1.05,
-      stagger: 0.14,
-      maxTilt: 7,
-    },
     scrollStoryteller: {
       enabled: true,
       respectReducedMotion: false,
