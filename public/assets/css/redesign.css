@@ -479,3 +479,11 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
   .specials-body { line-height: 1.7; }
   .specials-panel-actions { margin-top: 1.5rem; }
 }
+
+/* ---------- Contrast audit fixes (small text >= 4.5:1) ---------- */
+:root { --text-muted: #6f6350; }
+.brand-sub, .site-footer .brand-sub { color: var(--gold-light); }
+.section-eyebrow { color: var(--gold-light); }
+#gallery .section-eyebrow, #specials .section-eyebrow { color: var(--turmeric); }
+.btn-gold, .menu-card-action, .specials-flip-badge { background: var(--gold-light); }
+::placeholder { color: #6f6350; opacity: 1; }
