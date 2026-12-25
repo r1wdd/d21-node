@@ -631,3 +631,6 @@ body { background-image: none; }
   stroke: var(--ink);
   stroke-width: 2;
 }
+
+/* Story flourish removed */
+.story-draw-flourish { display: none !important; }
