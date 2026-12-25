@@ -230,7 +230,9 @@
     if (pfCanvas && window.gsap) {
       const pfRespectReducedMotion = pfCanvas.dataset.pfRespectReducedMotion === "true";
 
-      if (!(pfRespectReducedMotion && prefersReducedMotion)) {
+      // Particle field disabled on mobile (<=768px): the fixed
+      // full-screen canvas was the main source of scroll lag there.
+      if (window.innerWidth > 768 && !(pfRespectReducedMotion && prefersReducedMotion)) {
         const pfCtx = pfCanvas.getContext("2d");
         if (pfCtx) {
           const parsedCount = parseInt(pfCanvas.dataset.pfCount || "", 10);
@@ -361,12 +363,9 @@
             pfPointer.active = false;
           });
 
-          let pfFrame = 0;
           const renderField = () => {
             if (document.hidden || fieldParticles.length === 0) return;
-            // Mobile: render at half frame rate — the fixed full-screen
-            // canvas + O(n^2) connect lines are the main scroll cost.
-            if (vw <= 768 && ++pfFrame % 2 === 1) return;
+            if (vw <= 768) return; // resized into mobile: stop drawing
 
             pfCtx.clearRect(0, 0, vw, vh);
             smoothScrollY += (getScrollY() - smoothScrollY) * 0.08;
