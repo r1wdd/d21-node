@@ -487,3 +487,34 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 #gallery .section-eyebrow, #specials .section-eyebrow { color: var(--turmeric); }
 .btn-gold, .menu-card-action, .specials-flip-badge { background: var(--gold-light); }
 ::placeholder { color: #6f6350; opacity: 1; }
+
+/* ---------- Menu section: type scale + tidy equal cards ---------- */
+.menu-grid { grid-auto-rows: 1fr; gap: 1.35rem; align-items: stretch; }
+.menu-card { align-items: stretch; height: 100%; padding: 1.15rem 1.25rem; gap: 1.1rem; }
+.menu-thumb-wrap { width: 96px; height: 96px; align-self: center; }
+.menu-card-body { display: flex; flex-direction: column; }
+.menu-card-top { align-items: flex-start; margin-bottom: 0.4rem; }
+.menu-card-title {
+  font-size: 1.08rem;
+  line-height: 1.22;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.menu-badge { font-size: 0.66rem; white-space: nowrap; }
+.menu-card-desc {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  min-height: calc(0.9rem * 1.55 * 2);
+  margin-bottom: 0.85rem;
+}
+.menu-card-action { margin-top: auto; align-self: flex-start; font-size: 0.82rem; padding: 0.42rem 0.95rem; }
+.filter-pill { font-size: 0.9rem; }
+@media (max-width: 640px) {
+  .menu-card { padding: 1rem; gap: 0.9rem; }
+  .menu-thumb-wrap { width: 76px; height: 76px; }
+  .menu-card-title { font-size: 1rem; }
+  .menu-card-desc { font-size: 0.86rem; min-height: calc(0.86rem * 1.55 * 2); }
+}
