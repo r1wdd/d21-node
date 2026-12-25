@@ -158,8 +158,8 @@
             gsap.from(".hero-badge-row, .hero-subtitle, .hero-actions", {
               opacity: 0,
               y: 30,
-              duration: 0.9,
-              stagger: 0.15,
+              duration: 1.4,
+              stagger: 0.2,
               ease: "power3.out",
               clearProps: "transform,opacity",
             });
@@ -184,7 +184,7 @@
                 gsap.from(el, {
                   opacity: 0,
                   y: 40,
-                  duration: 0.8,
+                  duration: 1.4,
                   ease: "power3.out",
                   clearProps: "transform,opacity",
                   scrollTrigger: { trigger: el },
@@ -199,8 +199,8 @@
                 gsap.from(batch, {
                   opacity: 0,
                   y: 40,
-                  duration: 0.8,
-                  stagger: 0.12,
+                  duration: 1.4,
+                  stagger: 0.18,
                   ease: "power3.out",
                   clearProps: "transform,opacity",
                   overwrite: true,
@@ -211,8 +211,8 @@
             gsap.from(".footer-grid > div, .footer-bottom", {
               opacity: 0,
               y: 25,
-              duration: 0.8,
-              stagger: 0.12,
+              duration: 1.4,
+              stagger: 0.18,
               ease: "power3.out",
               clearProps: "transform,opacity",
               scrollTrigger: { trigger: ".site-footer", start: "top 90%" },
