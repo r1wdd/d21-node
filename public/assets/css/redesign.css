@@ -611,3 +611,10 @@ body { background-image: none; }
 /* Hero info bar text black */
 .hero-info-bar, .hero-info-value { color: #000; }
 .hero-info-label { color: var(--gold-light); }
+
+/* Pesan Antar cards: no drop/tilt transform at all */
+.delivery-card.is-drop-pending, .delivery-card.is-dropping {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+}

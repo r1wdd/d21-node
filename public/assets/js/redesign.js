@@ -108,7 +108,7 @@
 
     /* Pesan Antar: fade-in (replaces Gravity Card Drop) */
     gsap.from(".delivery-card", {
-      y: 36, opacity: 0, duration: 1.4, stagger: 0.18, ease: "power2.out",
+      opacity: 0, duration: 1.4, stagger: 0.18, ease: "power2.out",
       scrollTrigger: { trigger: "#delivery-grid", start: "top 80%" }
     });
 
