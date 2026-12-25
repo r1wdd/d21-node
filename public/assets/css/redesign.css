@@ -537,3 +537,6 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 
 /* Particle field removed (desktop too) */
 .particle-field-canvas { display: none !important; }
+
+/* Footer: no leftover empty space */
+.site-footer { padding: 3rem 0 2.25rem; }
