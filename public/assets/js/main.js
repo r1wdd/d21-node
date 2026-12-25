@@ -128,6 +128,182 @@
     }
 
     /* ----------------------------------------------------------------------
+       00B. GSAP ScrollTrigger Parallax (Hero → Footer)
+
+       Cohesive scrubbed parallax using transform/opacity only.
+       - Desktop (>768px): full travel distances.
+       - Mobile (<=768px): same choreography, ~half the travel, so nothing
+         overflows or janks on small screens.
+       - prefers-reduced-motion: no parallax at all.
+       Elements already transformed by other systems are deliberately NOT
+       targeted: .reveal headers (CSS transition), .menu-card /
+       .menu-card-img (hover + slide-in), .coverflow-card (coverflow JS),
+       .delivery-card (gravity drop), .specials-flip-inner (3D flip).
+       .hero-info-bar keeps its ScrollSmoother data-speed effect instead.
+       Tweak travel via the `amt` values below; tweak timing via each
+       block's start/end.
+       ---------------------------------------------------------------------- */
+    if (window.gsap && window.ScrollTrigger) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+
+      const parallaxMM = window.gsap.matchMedia();
+      parallaxMM.add(
+        {
+          isDesktop: "(min-width: 769px)",
+          isMobile: "(max-width: 768px)",
+          reduceMotion: "(prefers-reduced-motion: reduce)",
+        },
+        (context) => {
+          const { isDesktop, reduceMotion } = context.conditions;
+          if (reduceMotion) return undefined;
+
+          // Travel multiplier: full on desktop, toned down on mobile.
+          const amt = isDesktop ? 1 : 0.45;
+          const gsap = window.gsap;
+
+          /* 1. Hero — background drifts down + zooms while the copy
+                floats up and fades. .hero-bg-img keeps a scale > 1.12
+                (its CSS resting scale) so edges never show. */
+          const hero = document.querySelector(".hero");
+          if (hero) {
+            gsap.fromTo(
+              ".hero-bg-img",
+              { yPercent: -6 * amt, scale: 1.14 },
+              {
+                yPercent: 6 * amt,
+                scale: 1.14 + 0.06 * amt,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: hero,
+                  start: "top top",
+                  end: "bottom top",
+                  scrub: 1,
+                },
+              }
+            );
+            gsap.to(".hero-content", {
+              y: -40 * amt,
+              opacity: isDesktop ? 0.25 : 0.55,
+              ease: "none",
+              scrollTrigger: {
+                trigger: hero,
+                start: "top top",
+                end: "bottom top",
+                scrub: 1,
+              },
+            });
+          }
+
+          /* 2. Specials showcase — panel settles in with a gentle
+                scale (mid-page banner treatment), the circular dish
+                photo parallaxes inside its overflow:hidden frame, and
+                the halo floats at its own data-parallax-speed. */
+          const specials = document.querySelector("#specials");
+          if (specials) {
+            gsap.fromTo(
+              ".specials-panels",
+              { scale: 1 - 0.04 * amt, y: 30 * amt },
+              {
+                scale: 1,
+                y: 0,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: specials,
+                  start: "top bottom",
+                  end: "top 35%",
+                  scrub: 1,
+                },
+              }
+            );
+            gsap.fromTo(
+              ".specials-img-frame img",
+              { yPercent: -6 * amt, scale: 1.16 },
+              {
+                yPercent: 6 * amt,
+                scale: 1.16,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: specials,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 1,
+                },
+              }
+            );
+          }
+
+          /* 3. Takeaway — delivery grid scales in as a divider beat.
+                Cards inside keep their own gravity-drop transform. */
+          const takeaway = document.querySelector("#takeaway");
+          if (takeaway) {
+            gsap.fromTo(
+              ".delivery-grid",
+              { scale: 1 - 0.03 * amt, y: 24 * amt },
+              {
+                scale: 1,
+                y: 0,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: takeaway,
+                  start: "top bottom",
+                  end: "top 40%",
+                  scrub: 1,
+                },
+              }
+            );
+          }
+
+          /* 4. Generic floating elements — any [data-parallax-speed]
+                drifts against scroll. speed < 1 lags behind (moves
+                down relative to page), speed > 1 races ahead.
+                Travel = (1 - speed) * 160px, halved on mobile. */
+          document.querySelectorAll("[data-parallax-speed]").forEach((el) => {
+            const speed = parseFloat(el.dataset.parallaxSpeed);
+            if (!Number.isFinite(speed) || speed === 1) return;
+            const travel = (1 - speed) * 160 * amt;
+            gsap.fromTo(
+              el,
+              { y: -travel },
+              {
+                y: travel,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: el,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 1,
+                },
+              }
+            );
+          });
+
+          /* 5. Footer — curtain-style uncover: inner content starts
+                raised/faded and settles as the page bottom arrives. */
+          const footer = document.querySelector(".site-footer");
+          if (footer) {
+            gsap.fromTo(
+              ".site-footer > .container",
+              { yPercent: -14 * amt, opacity: isDesktop ? 0.35 : 0.6 },
+              {
+                yPercent: 0,
+                opacity: 1,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: footer,
+                  start: "top bottom",
+                  end: "bottom bottom",
+                  scrub: 1,
+                },
+              }
+            );
+          }
+
+          return undefined;
+        }
+      );
+    }
+
+    /* ----------------------------------------------------------------------
        00. Background GSAP Particle Float Field
        ---------------------------------------------------------------------- */
     const pfCanvas = document.getElementById("particle-float-field");

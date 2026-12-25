@@ -25,7 +25,8 @@
   >
     <!-- Hero Section -->
     <section id="hero" class="hero">
-      <div class="hero-bg" aria-hidden="true" data-speed="0.88">
+      <!-- Parallax handled by ScrollTrigger in main.js (00B); no data-speed here to avoid double transform -->
+      <div class="hero-bg" aria-hidden="true">
         <picture>
           <source srcset="<%= site.hero.background.avif %>" type="image/avif">
           <img src="<%= site.hero.background.fallback %>" alt="" class="hero-bg-img" fetchpriority="high">
