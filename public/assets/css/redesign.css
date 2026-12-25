@@ -466,3 +466,16 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 
 /* Footer giant outline word removed per request */
 .footer-giant-word { display: none !important; }
+
+/* ---------- Best Seller: smaller flip card, balanced text card ---------- */
+.specials-halo { width: min(262px, 68vw); }
+.specials-visual { padding: 1.6rem 1.1rem; }
+@media (min-width: 901px) {
+  .specials-panels { padding: 2.2rem 2.4rem; }
+  .specials-panel { grid-template-columns: minmax(0, 1fr) 300px; gap: 2.2rem; }
+  .specials-panel > div:first-child { max-width: 52ch; padding: 0; }
+  .specials-title { font-size: clamp(1.8rem, 2.6vw, 2.3rem); }
+  .specials-lead { font-size: 1rem; }
+  .specials-body { line-height: 1.7; }
+  .specials-panel-actions { margin-top: 1.5rem; }
+}
