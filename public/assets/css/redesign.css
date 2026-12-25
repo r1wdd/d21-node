@@ -655,3 +655,7 @@ body { background-image: none; }
 @media (max-width: 768px) {
   .menu-grid { padding: 6px 10px 14px 6px; margin: -6px -10px -14px -6px; }
 }
+
+/* Tumis filter pill label color */
+.filter-pill[data-filter="tumis"] { color: #A3C6A8; }
+.filter-pill[data-filter="tumis"] .pill-count { color: #A3C6A8; }
