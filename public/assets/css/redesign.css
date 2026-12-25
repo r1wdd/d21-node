@@ -645,3 +645,13 @@ body { background-image: none; }
   background: #b92c1f;
   color: #fff6e9;
 }
+
+/* Menu cards: rounded corners/shadow must not be clipped by grid */
+.menu-grid {
+  overflow: visible;
+  padding: 6px 10px 14px 6px;
+  margin: -6px -10px -14px -6px;
+}
+@media (max-width: 768px) {
+  .menu-grid { padding: 6px 10px 14px 6px; margin: -6px -10px -14px -6px; }
+}
