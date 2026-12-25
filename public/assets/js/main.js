@@ -91,7 +91,9 @@
         Number.isFinite(parsedSmoothTouch) && parsedSmoothTouch > 0 ? parsedSmoothTouch : false;
       const ssEffects = smoothWrapper.dataset.smootherEffects !== "false";
 
-      if (ssEnabled && !(ssRespectReduced && prefersReducedMotion)) {
+      // ScrollSmoother off on mobile: native touch scroll is far
+      // cheaper than transforming the whole content layer per frame.
+      if (window.innerWidth > 768 && ssEnabled && !(ssRespectReduced && prefersReducedMotion)) {
         window.gsap.registerPlugin(window.ScrollTrigger, window.ScrollSmoother);
         window.ScrollTrigger.config({ ignoreMobileResize: true });
         document.documentElement.classList.add("has-scroll-smoother");
@@ -2229,6 +2231,7 @@
 
         const applyMorphFloat = (floatIdx) => {
           if (!morphEnabled || !morphPairs.length) return;
+          if (window.innerWidth <= 768) return; // SVG morph repaint per scroll frame is costly on mobile
           const maxSeg = morphPairs.length - 1;
           const clamped = Math.max(0, Math.min(chapters.length - 1, floatIdx));
           const segIdx = Math.min(maxSeg, Math.max(0, Math.floor(clamped)));

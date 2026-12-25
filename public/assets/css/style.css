@@ -2544,15 +2544,19 @@ body.has-btn-shimmer .btn-shimmer:hover::before {
 }
 
 @media (max-width: 768px) {
+  /* Native anchor scroll (no ScrollSmoother on mobile) needs header offset */
+  section[id] {
+    scroll-margin-top: 76px;
+  }
   .site-header.is-scrolled {
-    background-color: rgba(14, 12, 10, 0.94);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background-color: rgba(14, 12, 10, 0.97);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
   .story-pill {
-    background: rgba(14, 12, 10, 0.94);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: rgba(14, 12, 10, 0.97);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 
