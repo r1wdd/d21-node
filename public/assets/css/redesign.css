@@ -582,3 +582,8 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 
 /* Dot grid background removed */
 body { background-image: none; }
+
+/* Marquee straight, no tilt; no dashed dotlines around it */
+.rd-marquee { transform: none; }
+#menu { border-top: none; border-bottom: none; }
+.rd-marquee-track span::after { content: ""; }
