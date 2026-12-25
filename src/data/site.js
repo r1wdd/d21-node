@@ -221,7 +221,7 @@ const site = {
       enabled: true,
       respectReducedMotion: false,
       count: 68,
-      mobileCount: 36,
+      mobileCount: 20,
       speed: 0.42,
       connectDistance: 125,
       pointerRadius: 150,

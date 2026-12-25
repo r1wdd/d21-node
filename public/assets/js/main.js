@@ -286,7 +286,7 @@
 
             vw = window.innerWidth;
             vh = window.innerHeight;
-            const dpr = Math.min(window.devicePixelRatio || 1, vw <= 768 ? 1.5 : 2);
+            const dpr = Math.min(window.devicePixelRatio || 1, vw <= 768 ? 1 : 2);
             pfCanvas.width = Math.round(vw * dpr);
             pfCanvas.height = Math.round(vh * dpr);
             pfCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -361,8 +361,12 @@
             pfPointer.active = false;
           });
 
+          let pfFrame = 0;
           const renderField = () => {
             if (document.hidden || fieldParticles.length === 0) return;
+            // Mobile: render at half frame rate — the fixed full-screen
+            // canvas + O(n^2) connect lines are the main scroll cost.
+            if (vw <= 768 && ++pfFrame % 2 === 1) return;
 
             pfCtx.clearRect(0, 0, vw, vh);
             smoothScrollY += (getScrollY() - smoothScrollY) * 0.08;
@@ -370,7 +374,8 @@
             const margin = 48;
             const spanX = vw + margin * 2;
             const spanY = vh + margin * 2;
-            const connectSq = connectDistance * connectDistance;
+            const effConnect = vw <= 768 ? Math.min(connectDistance, 80) : connectDistance;
+            const connectSq = effConnect * effConnect;
             const pointerSq = pointerRadius * pointerRadius;
 
             for (let i = 0; i < fieldParticles.length; i++) {
@@ -419,7 +424,7 @@
                   const d2 = dx * dx + dy * dy;
                   if (d2 < connectSq) {
                     const dist = Math.sqrt(d2);
-                    let lineAlpha = (1 - dist / connectDistance) * 0.12;
+                    let lineAlpha = (1 - dist / effConnect) * 0.12;
                     if (pfPointer.active) {
                       const mx = (a.sx + b.sx) * 0.5 - pfPointer.x;
                       const my = (a.sy + b.sy) * 0.5 - pfPointer.y;
