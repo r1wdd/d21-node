@@ -457,3 +457,6 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 }
 .hero-subtitle .scramble-char { color: var(--gold); opacity: 1; }
 .hero-subtitle .scramble-revealed { color: #2b2118; }
+
+/* Hero subtitle pure black per request */
+.hero-subtitle, .hero-subtitle .scramble-revealed { color: #000; }
