@@ -545,3 +545,15 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 @media (min-width: 769px) {
   .hero-subtitle, .hero-subtitle .scramble-revealed { color: var(--leaf-deep); }
 }
+
+/* Hero desktop: remove blurry halo, solid cream behind text */
+@media (min-width: 769px) {
+  .hero-overlay {
+    background: linear-gradient(100deg, rgba(255, 246, 233, 0.98) 0%, rgba(255, 246, 233, 0.96) 52%, rgba(255, 246, 233, 0.55) 72%, rgba(255, 237, 211, 0.1) 100%) !important;
+  }
+  .hero-subtitle {
+    text-shadow: none;
+    font-weight: 700;
+    opacity: 1;
+  }
+}
