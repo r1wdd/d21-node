@@ -634,3 +634,14 @@ body { background-image: none; }
 
 /* Story flourish removed */
 .story-draw-flourish { display: none !important; }
+
+/* Footer social buttons: chili red */
+.footer-social .social-btn {
+  background: var(--chili);
+  color: #fff6e9;
+  border-color: var(--ink);
+}
+.footer-social .social-btn:hover {
+  background: var(--chili-dark);
+  color: #fff6e9;
+}
