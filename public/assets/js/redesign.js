@@ -3,6 +3,9 @@
    reveals only) so scrolling never lags. Reduced motion: static. */
 (function () {
   "use strict";
+  /* Particle field removed in redesign (invisible on cream, desktop too) */
+  var pf = document.getElementById("particle-float-field");
+  if (pf) pf.remove();
   if (!window.gsap) return;
   var gsap = window.gsap;
   if (window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
