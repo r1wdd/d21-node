@@ -618,3 +618,16 @@ body { background-image: none; }
   visibility: visible !important;
   transform: none !important;
 }
+
+/* Story flourish: visible on cream (was thin gold) */
+.story-draw-flourish { max-width: 280px; height: 28px; }
+.story-draw-flourish .js-story-draw-path {
+  stroke: var(--chili-dark);
+  stroke-width: 2.6;
+  filter: none;
+}
+.story-draw-flourish .js-story-draw-path:nth-child(2) {
+  fill: var(--turmeric);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
