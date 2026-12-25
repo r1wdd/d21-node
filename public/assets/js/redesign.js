@@ -108,8 +108,8 @@
 
     /* Pesan Antar: fade-in (replaces Gravity Card Drop) */
     gsap.from(".delivery-card", {
-      y: 28, opacity: 0, duration: 0.9, stagger: 0.14, ease: "power2.out",
-      scrollTrigger: { trigger: "#delivery-grid", start: "top 85%" }
+      y: 36, opacity: 0, duration: 1.4, stagger: 0.18, ease: "power2.out",
+      scrollTrigger: { trigger: "#delivery-grid", start: "top 80%" }
     });
 
     /* Magnetic primary buttons */
