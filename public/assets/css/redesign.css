@@ -557,3 +557,10 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
     opacity: 1;
   }
 }
+
+/* Hero subtitle always visible */
+.hero-subtitle { opacity: 1 !important; visibility: visible !important; }
+.hero-subtitle .scramble-char, .hero-subtitle .scramble-revealed { opacity: 1 !important; }
+@media (min-width: 769px) {
+  .hero-subtitle .scramble-char, .hero-subtitle .scramble-revealed { color: var(--leaf-deep); }
+}

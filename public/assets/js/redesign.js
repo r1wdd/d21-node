@@ -6,6 +6,10 @@
   /* Particle field removed in redesign (invisible on cream, desktop too) */
   var pf = document.getElementById("particle-float-field");
   if (pf) pf.remove();
+  /* ScrambleText leaves hero subtitle invisible on cream — disable it */
+  document.querySelectorAll(".hero-subtitle.js-scramble-text").forEach(function (el) {
+    el.classList.remove("js-scramble-text");
+  });
   if (!window.gsap) return;
   var gsap = window.gsap;
   if (window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
