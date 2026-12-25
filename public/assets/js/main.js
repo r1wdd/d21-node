@@ -140,6 +140,9 @@
        .menu-card-img (hover + slide-in), .coverflow-card (coverflow JS),
        .delivery-card (gravity drop), .specials-flip-inner (3D flip).
        .hero-info-bar keeps its ScrollSmoother data-speed effect instead.
+       scrub is 0.3 (not 1) because ScrollSmoother (smooth: 1.2)
+       already lags the scroll — scrub: 1 on top double-smooths and
+       the parallax only settles after scrolling stops.
        Tweak travel via the `amt` values below; tweak timing via each
        block's start/end.
        ---------------------------------------------------------------------- */
@@ -168,28 +171,28 @@
           if (hero) {
             gsap.fromTo(
               ".hero-bg-img",
-              { yPercent: -6 * amt, scale: 1.14 },
+              { yPercent: -10 * amt, scale: 1.18 },
               {
-                yPercent: 6 * amt,
-                scale: 1.14 + 0.06 * amt,
+                yPercent: 10 * amt,
+                scale: 1.18 + 0.1 * amt,
                 ease: "none",
                 scrollTrigger: {
                   trigger: hero,
                   start: "top top",
                   end: "bottom top",
-                  scrub: 1,
+                  scrub: 0.3,
                 },
               }
             );
             gsap.to(".hero-content", {
-              y: -40 * amt,
-              opacity: isDesktop ? 0.25 : 0.55,
+              y: -80 * amt,
+              opacity: isDesktop ? 0.1 : 0.4,
               ease: "none",
               scrollTrigger: {
                 trigger: hero,
                 start: "top top",
                 end: "bottom top",
-                scrub: 1,
+                scrub: 0.3,
               },
             });
           }
@@ -201,8 +204,8 @@
           const specials = document.querySelector("#specials");
           if (specials) {
             gsap.fromTo(
-              ".specials-panels",
-              { scale: 1 - 0.04 * amt, y: 30 * amt },
+              ".specials-stage",
+              { scale: 1 - 0.07 * amt, y: 50 * amt },
               {
                 scale: 1,
                 y: 0,
@@ -211,22 +214,22 @@
                   trigger: specials,
                   start: "top bottom",
                   end: "top 35%",
-                  scrub: 1,
+                  scrub: 0.3,
                 },
               }
             );
             gsap.fromTo(
               ".specials-img-frame img",
-              { yPercent: -6 * amt, scale: 1.16 },
+              { yPercent: -9 * amt, scale: 1.22 },
               {
-                yPercent: 6 * amt,
-                scale: 1.16,
+                yPercent: 9 * amt,
+                scale: 1.22,
                 ease: "none",
                 scrollTrigger: {
                   trigger: specials,
                   start: "top bottom",
                   end: "bottom top",
-                  scrub: 1,
+                  scrub: 0.3,
                 },
               }
             );
@@ -238,7 +241,7 @@
           if (takeaway) {
             gsap.fromTo(
               ".delivery-grid",
-              { scale: 1 - 0.03 * amt, y: 24 * amt },
+              { scale: 1 - 0.05 * amt, y: 40 * amt },
               {
                 scale: 1,
                 y: 0,
@@ -247,7 +250,7 @@
                   trigger: takeaway,
                   start: "top bottom",
                   end: "top 40%",
-                  scrub: 1,
+                  scrub: 0.3,
                 },
               }
             );
@@ -256,11 +259,11 @@
           /* 4. Generic floating elements — any [data-parallax-speed]
                 drifts against scroll. speed < 1 lags behind (moves
                 down relative to page), speed > 1 races ahead.
-                Travel = (1 - speed) * 160px, halved on mobile. */
+                Travel = (1 - speed) * 260px, halved on mobile. */
           document.querySelectorAll("[data-parallax-speed]").forEach((el) => {
             const speed = parseFloat(el.dataset.parallaxSpeed);
             if (!Number.isFinite(speed) || speed === 1) return;
-            const travel = (1 - speed) * 160 * amt;
+            const travel = (1 - speed) * 260 * amt;
             gsap.fromTo(
               el,
               { y: -travel },
@@ -271,7 +274,34 @@
                   trigger: el,
                   start: "top bottom",
                   end: "bottom top",
-                  scrub: 1,
+                  scrub: 0.3,
+                },
+              }
+            );
+          });
+
+          /* 4B. Section drift — menu / gallery / contact wrappers
+                float against scroll so the long middle of the page
+                has depth too. Wrappers only: cards, coverflow and
+                reveal children keep their own transforms. */
+          [
+            ["#menu", "#menu > .container"],
+            ["#gallery", ".coverflow-stage-wrap"],
+            ["#contact", ".contact-grid"],
+          ].forEach(([sectionSel, targetSel]) => {
+            const section = document.querySelector(sectionSel);
+            if (!section || !document.querySelector(targetSel)) return;
+            gsap.fromTo(
+              targetSel,
+              { y: 36 * amt },
+              {
+                y: -36 * amt,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: section,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 0.3,
                 },
               }
             );
@@ -283,7 +313,7 @@
           if (footer) {
             gsap.fromTo(
               ".site-footer > .container",
-              { yPercent: -14 * amt, opacity: isDesktop ? 0.35 : 0.6 },
+              { yPercent: -22 * amt, opacity: isDesktop ? 0.2 : 0.5 },
               {
                 yPercent: 0,
                 opacity: 1,
@@ -292,7 +322,7 @@
                   trigger: footer,
                   start: "top bottom",
                   end: "bottom bottom",
-                  scrub: 1,
+                  scrub: 0.3,
                 },
               }
             );
