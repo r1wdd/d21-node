@@ -15,6 +15,10 @@
     const isCoarsePointer =
       Boolean(window.matchMedia) && window.matchMedia("(pointer: coarse)").matches;
     const isMobileViewport = () => window.innerWidth <= 900 || isCoarsePointer;
+    // All decorative effects are desktop-only (>768px). Mobile gets a
+    // plain, native-scroll page: no smoother, particles, storyteller,
+    // fade-ins, flips, autoplay, scramble, magnetic, or gravity drop.
+    const effectsEnabled = window.innerWidth > 768;
 
     /* ----------------------------------------------------------------------
        00A. GSAP ScrollSmoother
@@ -91,7 +95,9 @@
         Number.isFinite(parsedSmoothTouch) && parsedSmoothTouch > 0 ? parsedSmoothTouch : false;
       const ssEffects = smoothWrapper.dataset.smootherEffects !== "false";
 
-      if (ssEnabled && !(ssRespectReduced && prefersReducedMotion)) {
+      // ScrollSmoother off on mobile: native touch scroll is far
+      // cheaper than transforming the whole content layer per frame.
+      if (window.innerWidth > 768 && ssEnabled && !(ssRespectReduced && prefersReducedMotion)) {
         window.gsap.registerPlugin(window.ScrollTrigger, window.ScrollSmoother);
         window.ScrollTrigger.config({ ignoreMobileResize: true });
         document.documentElement.classList.add("has-scroll-smoother");
@@ -128,6 +134,105 @@
     }
 
     /* ----------------------------------------------------------------------
+       00B. GSAP ScrollTrigger Fade-In (Hero → Footer)
+
+       Replaces the earlier parallax experiment (imperceptible under
+       ScrollSmoother's lag). Clean one-shot fade-ups only:
+       - transform/opacity only, clearProps on complete so CSS hover
+         states and responsive layout are untouched afterwards.
+       - start "top 85%", once: true — no flicker scrolling back up.
+       - prefers-reduced-motion: everything stays at opacity 1.
+       Elements already animated by other systems are NOT targeted:
+       .reveal blocks (existing IntersectionObserver fade-up, incl.
+       section headers), .menu-card (slide-in), .coverflow-card
+       (coverflow JS), .hero-title
+       (particle canvas), .hero-info-bar (reveal + data-speed).
+       ---------------------------------------------------------------------- */
+    if (window.gsap && window.ScrollTrigger) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      window.ScrollTrigger.defaults({ start: "top 85%", once: true });
+
+      const fadeMM = window.gsap.matchMedia();
+      fadeMM.add(
+        {
+          isDesktop: "(min-width: 769px)",
+          reduceMotion: "(prefers-reduced-motion: reduce)",
+        },
+        (context) => {
+          if (!context.conditions.isDesktop || context.conditions.reduceMotion)
+            return undefined;
+          const gsap = window.gsap;
+          const ctx = gsap.context(() => {
+            /* 1. Hero — immediate staggered entrance on load.
+                  Title excluded: it hosts the particle canvas. */
+            gsap.from(".hero-badge-row, .hero-subtitle, .hero-actions", {
+              opacity: 0,
+              y: 30,
+              duration: 1.4,
+              stagger: 0.2,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+            });
+
+            /* 2. Content blocks in every section EXCEPT Best Seller
+                  (#specials) and Gallery (#gallery), which keep their
+                  existing flip/coverflow motion untouched. Section
+                  headings already fade via .reveal/storyteller.
+                  .menu-toolbar and .map-frame carry .reveal in markup;
+                  strip it here (this module runs before the reveal
+                  observer is set up) so GSAP owns their fade instead
+                  of double-animating with the CSS transition. */
+            document
+              .querySelectorAll(".menu-toolbar, .map-frame")
+              .forEach((el) => el.classList.remove("reveal"));
+            gsap.utils
+              .toArray(
+                ".menu-toolbar, .menu-status-line, .menu-grid, .map-frame"
+              )
+              .forEach((el) => {
+                gsap.from(el, {
+                  opacity: 0,
+                  y: 40,
+                  duration: 1.4,
+                  ease: "power3.out",
+                  clearProps: "transform,opacity",
+                  scrollTrigger: { trigger: el },
+                });
+              });
+
+            /* 3. Card grids — batched stagger as they enter. */
+            ScrollTrigger.batch(".contact-card", {
+              start: "top 85%",
+              once: true,
+              onEnter: (batch) =>
+                gsap.from(batch, {
+                  opacity: 0,
+                  y: 40,
+                  duration: 1.4,
+                  stagger: 0.18,
+                  ease: "power3.out",
+                  clearProps: "transform,opacity",
+                  overwrite: true,
+                }),
+            });
+
+            /* 4. Footer — columns then bottom bar, gentle rise. */
+            gsap.from(".footer-grid > div, .footer-bottom", {
+              opacity: 0,
+              y: 25,
+              duration: 1.4,
+              stagger: 0.18,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: { trigger: ".site-footer", start: "top 90%" },
+            });
+          });
+          return () => ctx.revert();
+        }
+      );
+    }
+
+    /* ----------------------------------------------------------------------
        00. Background GSAP Particle Float Field
        ---------------------------------------------------------------------- */
     const pfCanvas = document.getElementById("particle-float-field");
@@ -135,7 +240,9 @@
     if (pfCanvas && window.gsap) {
       const pfRespectReducedMotion = pfCanvas.dataset.pfRespectReducedMotion === "true";
 
-      if (!(pfRespectReducedMotion && prefersReducedMotion)) {
+      // Particle field disabled on mobile (<=768px): the fixed
+      // full-screen canvas was the main source of scroll lag there.
+      if (window.innerWidth > 768 && !(pfRespectReducedMotion && prefersReducedMotion)) {
         const pfCtx = pfCanvas.getContext("2d");
         if (pfCtx) {
           const parsedCount = parseInt(pfCanvas.dataset.pfCount || "", 10);
@@ -191,7 +298,7 @@
 
             vw = window.innerWidth;
             vh = window.innerHeight;
-            const dpr = Math.min(window.devicePixelRatio || 1, vw <= 768 ? 1.5 : 2);
+            const dpr = Math.min(window.devicePixelRatio || 1, vw <= 768 ? 1 : 2);
             pfCanvas.width = Math.round(vw * dpr);
             pfCanvas.height = Math.round(vh * dpr);
             pfCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -268,6 +375,7 @@
 
           const renderField = () => {
             if (document.hidden || fieldParticles.length === 0) return;
+            if (vw <= 768) return; // resized into mobile: stop drawing
 
             pfCtx.clearRect(0, 0, vw, vh);
             smoothScrollY += (getScrollY() - smoothScrollY) * 0.08;
@@ -275,7 +383,8 @@
             const margin = 48;
             const spanX = vw + margin * 2;
             const spanY = vh + margin * 2;
-            const connectSq = connectDistance * connectDistance;
+            const effConnect = vw <= 768 ? Math.min(connectDistance, 80) : connectDistance;
+            const connectSq = effConnect * effConnect;
             const pointerSq = pointerRadius * pointerRadius;
 
             for (let i = 0; i < fieldParticles.length; i++) {
@@ -324,7 +433,7 @@
                   const d2 = dx * dx + dy * dy;
                   if (d2 < connectSq) {
                     const dist = Math.sqrt(d2);
-                    let lineAlpha = (1 - dist / connectDistance) * 0.12;
+                    let lineAlpha = (1 - dist / effConnect) * 0.12;
                     if (pfPointer.active) {
                       const mx = (a.sx + b.sx) * 0.5 - pfPointer.x;
                       const my = (a.sy + b.sy) * 0.5 - pfPointer.y;
@@ -387,7 +496,7 @@
     const particleAccentEl = particleTitle ? particleTitle.querySelector(".hero-title-accent") : null;
     const heroSection = document.getElementById("hero");
 
-    if (particleTitle && particleCanvas && particlePrimaryEl && particleAccentEl && window.gsap) {
+    if (effectsEnabled && particleTitle && particleCanvas && particlePrimaryEl && particleAccentEl && window.gsap) {
       const respectParticleReducedMotion = particleTitle.dataset.particleRespectReducedMotion === "true";
 
       if (!(respectParticleReducedMotion && prefersReducedMotion)) {
@@ -719,7 +828,7 @@
        ---------------------------------------------------------------------- */
     const scrambleEls = Array.from(document.querySelectorAll(".js-scramble-text"));
 
-    if (scrambleEls.length > 0 && window.gsap && window.ScrambleTextPlugin) {
+    if (effectsEnabled && scrambleEls.length > 0 && window.gsap && window.ScrambleTextPlugin) {
       window.gsap.registerPlugin(window.ScrambleTextPlugin);
 
       scrambleEls.forEach((el) => {
@@ -978,7 +1087,7 @@
     const baseY = Number.isFinite(parsedStaggerY) ? parsedStaggerY : 22;
 
     const staggerActive = Boolean(
-      menuGrid && window.gsap && staggerEnabled && !(staggerRespectReduced && prefersReducedMotion)
+      effectsEnabled && menuGrid && window.gsap && staggerEnabled && !(staggerRespectReduced && prefersReducedMotion)
     );
 
     const animateMenuCards = (
@@ -1183,7 +1292,7 @@
     const flipOnHover = !specialsPanelsBox || specialsPanelsBox.dataset.flipOnHover !== "false";
 
     const flipActive = Boolean(
-      specialsPanelsBox && window.gsap && flipEnabled && !(flipRespectReduced && prefersReducedMotion)
+      effectsEnabled && specialsPanelsBox && window.gsap && flipEnabled && !(flipRespectReduced && prefersReducedMotion)
     );
 
     const setCardFlipped = (card, flipped, { immediate = false } = {}) => {
@@ -1360,7 +1469,7 @@
     const deliveryGrid = document.getElementById("delivery-grid");
     const gravityCards = Array.from(document.querySelectorAll("#delivery-grid .js-gravity-card"));
 
-    if (deliveryGrid && gravityCards.length > 0 && window.gsap) {
+    if (effectsEnabled && deliveryGrid && gravityCards.length > 0 && window.gsap) {
       const dropEnabled = deliveryGrid.dataset.dropEnabled !== "false";
       const dropRespectReduced = deliveryGrid.dataset.dropRespectReducedMotion === "true";
       const parsedHeight = parseFloat(deliveryGrid.dataset.dropHeight || "");
@@ -1587,7 +1696,7 @@
       const respectReducedMotion = coverflowEl.dataset.coverflowRespectReducedMotion === "true";
 
       const prevOffsets = new Array(total).fill(null);
-      let userAutoplayOn = autoplayEnabled && !(respectReducedMotion && prefersReducedMotion);
+      let userAutoplayOn = effectsEnabled && autoplayEnabled && !(respectReducedMotion && prefersReducedMotion);
       let isHovered = false;
       let isInView = true;
       let isDragging = false;
@@ -2006,6 +2115,7 @@
       storyProgressEl && storyProgressEl.dataset.storyRespectReducedMotion === "true"
     );
     const storyEnabled = Boolean(
+      effectsEnabled &&
       storyProgressEl &&
       storyProgressEl.dataset.storyEnabled !== "false" &&
       !(storyRespectReduced && prefersReducedMotion) &&
@@ -2016,7 +2126,7 @@
       (el) => !(storyEnabled && el.classList.contains("section-header"))
     );
 
-    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+    if (!effectsEnabled || prefersReducedMotion || !("IntersectionObserver" in window)) {
       revealItems.forEach((el) => el.classList.add("is-visible"));
     } else {
       const revealObserver = new IntersectionObserver(
@@ -2037,7 +2147,7 @@
        8. GSAP Full Narrative Scroll Storyteller
           (Drawings Draw + Shapes Morph)
        ---------------------------------------------------------------------- */
-    if (storyProgressEl) {
+    if (effectsEnabled && storyProgressEl) {
       const STORY_SHAPES = {
         flame:
           "M 50 8 C 56 20 63 26 70 36 C 77 46 80 54 79 64 C 78 74 71 82 62 86 C 56 89 53 90 50 90 C 47 90 44 89 38 86 C 29 82 22 74 21 64 C 20 54 23 46 30 36 C 37 26 44 20 50 8 Z",
@@ -2281,6 +2391,7 @@
 
         const applyMorphFloat = (floatIdx) => {
           if (!morphEnabled || !morphPairs.length) return;
+          if (window.innerWidth <= 768) return; // SVG morph repaint per scroll frame is costly on mobile
           const maxSeg = morphPairs.length - 1;
           const clamped = Math.max(0, Math.min(chapters.length - 1, floatIdx));
           const segIdx = Math.min(maxSeg, Math.max(0, Math.floor(clamped)));
@@ -2492,6 +2603,7 @@
         Number.isFinite(parsedControlMax) && parsedControlMax > 0 ? parsedControlMax : 10;
 
       const magneticActive = Boolean(
+        effectsEnabled &&
         magEnabled && !(magRespectReduced && prefersReducedMotion)
       );
 
