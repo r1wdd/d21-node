@@ -25,7 +25,7 @@
   /* --- Marquee strip after hero --- */
   var hero = document.querySelector(".hero");
   if (hero) {
-    var words = ["Ayam Geprek", "Sambal Dadakan", "Nasi Hangat", "Harga Warung", "Rasa Rumahan", "Dapur21"];
+    var words = ["Hidangan rumah dengan kebahagiaan ✦", "Nasi box & Catering ✦", "Nasi Tumpeng ✦"];
     var track = document.createElement("div");
     track.className = "rd-marquee-track";
     var chunk = words.map(function (w) { return "<span>" + w + "</span>"; }).join("");
