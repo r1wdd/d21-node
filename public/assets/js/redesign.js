@@ -10,6 +10,14 @@
   document.querySelectorAll(".hero-subtitle.js-scramble-text").forEach(function (el) {
     el.classList.remove("js-scramble-text");
   });
+  /* Gravity Card Drop removed in redesign — fade-in instead (below) */
+  var dg = document.getElementById("delivery-grid");
+  if (dg) {
+    dg.dataset.dropEnabled = "false";
+    dg.querySelectorAll(".js-gravity-card").forEach(function (c) {
+      c.classList.remove("js-gravity-card", "is-drop-pending");
+    });
+  }
   if (!window.gsap) return;
   var gsap = window.gsap;
   if (window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
@@ -96,6 +104,12 @@
     gsap.fromTo(".rd-footer-big", { x: 40 }, {
       x: -160, ease: "none",
       scrollTrigger: { trigger: ".site-footer", start: "top bottom", end: "bottom bottom", scrub: 0.5 }
+    });
+
+    /* Pesan Antar: fade-in (replaces Gravity Card Drop) */
+    gsap.from(".delivery-card", {
+      y: 28, opacity: 0, duration: 0.9, stagger: 0.14, ease: "power2.out",
+      scrollTrigger: { trigger: "#delivery-grid", start: "top 85%" }
     });
 
     /* Magnetic primary buttons */
