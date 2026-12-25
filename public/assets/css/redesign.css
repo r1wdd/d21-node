@@ -518,3 +518,19 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
   .menu-card-title { font-size: 1rem; }
   .menu-card-desc { font-size: 0.86rem; min-height: calc(0.86rem * 1.55 * 2); }
 }
+
+/* ---------- Menu section colors ---------- */
+.menu-card-title { color: var(--ink); }
+.menu-card-desc { color: #4f4436; }
+.menu-badge {
+  background: var(--turmeric);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  font-weight: 800;
+}
+.menu-card-action { background: var(--gold-light); color: #fff6e9; }
+.filter-pill { color: var(--ink); }
+.filter-pill .pill-count { background: var(--bg-elevated); color: #4f4436; }
+.filter-pill.is-active .pill-count, .filter-pill[aria-pressed="true"] .pill-count {
+  background: #fff6e9; color: var(--ink);
+}
