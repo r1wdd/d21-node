@@ -587,3 +587,13 @@ body { background-image: none; }
 .rd-marquee { transform: none; }
 #menu { border-top: none; border-bottom: none; }
 .rd-marquee-track span::after { content: ""; }
+
+/* Card backgrounds #ECE7DD instead of white */
+:root {
+  --bg-surface: #ECE7DD;
+  --bg-surface-hover: #ECE7DD;
+}
+.menu-card, .specials-panels, .delivery-card, .contact-card,
+.filter-pill, .btn-outline, .hero-info-bar, .menu-search-wrap {
+  background-color: #ECE7DD;
+}
