@@ -164,10 +164,22 @@
               clearProps: "transform,opacity",
             });
 
-            /* 2. Standalone content blocks — fade-up on enter.
-                  (Section headings already fade via .reveal.) */
+            /* 2. Content blocks in every section EXCEPT Best Seller
+                  (#specials) and Gallery (#gallery), which keep their
+                  existing flip/coverflow motion untouched. Section
+                  headings already fade via .reveal/storyteller.
+                  .menu-toolbar and .map-frame carry .reveal in markup;
+                  strip it here (this module runs before the reveal
+                  observer is set up) so GSAP owns their fade instead
+                  of double-animating with the CSS transition. */
+            document
+              .querySelectorAll(".menu-toolbar, .map-frame")
+              .forEach((el) => el.classList.remove("reveal"));
             gsap.utils
-              .toArray(".specials-stage, .coverflow-stage-wrap, .menu-status-line")
+              .toArray(
+                ".menu-toolbar, .menu-status-line, .menu-grid, " +
+                  ".delivery-grid, .map-frame"
+              )
               .forEach((el) => {
                 gsap.from(el, {
                   opacity: 0,
